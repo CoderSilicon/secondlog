@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import EntryLog from "@/components/EntryLog";
 import TimerDisplay from "@/components/TimerDisplay";
-import { formatTime } from "@/lib/entries";
+import { type Entry, newId } from "@/lib/entries";
 
 export default function Home() {
   const [description, setDescription] = useState("");
   const [running, setRunning] = useState(false);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [entries, setEntries] = useState<Entry[]>([]);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -31,6 +33,17 @@ export default function Home() {
   }
 
   function handleStop() {
+    if (!running || !startDate) return;
+    const trimmed = description.trim();
+    if (trimmed) {
+      const entry: Entry = {
+        id: newId(),
+        description: trimmed,
+        startDate,
+        endDate: new Date().toISOString(),
+      };
+      setEntries((prev) => [entry, ...prev]);
+    }
     setRunning(false);
     setStartDate(null);
     setElapsedMs(0);
@@ -71,6 +84,10 @@ export default function Home() {
       </form>
 
       <TimerDisplay running={running} elapsedMs={elapsedMs} startDate={startDate} />
+
+      <section className="mt-4 border-t border-neutral-900 pt-2">
+        <EntryLog entries={entries} />
+      </section>
     </main>
   );
 }

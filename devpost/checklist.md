@@ -9,7 +9,7 @@ Build mode: fast
 
 ## Slices
 
-- [ ] **1. You can type a task and watch a live timer run**
+- [x] **1. You can type a task and watch a live timer run**
   Becomes usable: A running Next.js app on a dark page where you type a task and hit start; the timer counts up and shows the exact start timestamp. Nothing is saved yet.
   Why now: The live timer is the unique kernel (`scope.md > The Unique Kernel`), so it lands first — scaffold, input, start control, and the ticking clock all prove the core idea end to end.
   PRD ref: `prd.md > The Core Journey` (steps 1-4), `prd.md > Screens and Layout`
