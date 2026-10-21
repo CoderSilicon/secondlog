@@ -1,6 +1,12 @@
 # Personal learning context — keep out of commits by default
 /devpost/learner-profile.md
 
+# Hackathon skill tooling (local only)
+/.agents/
+/.claude/
+/agent/
+/skills-lock.json
+
 # Local credentials
 .env
 .env.*
