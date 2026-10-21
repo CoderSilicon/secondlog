@@ -5,7 +5,10 @@ import AddTaskForm from "@/app/components/AddTaskForm";
 import TaskList from "@/app/components/TaskList";
 import { loadEntries, saveEntries, type Entry } from "@/app/lib/entries";
 
+const EMPTY: Entry[] = [];
+
 let listeners: Array<() => void> = [];
+let cachedSnapshot: Entry[] = EMPTY;
 
 function subscribe(callback: () => void) {
   listeners.push(callback);
@@ -14,16 +17,27 @@ function subscribe(callback: () => void) {
   };
 }
 
+function getSnapshot(): Entry[] {
+  const next = loadEntries();
+  if (
+    next.length !== cachedSnapshot.length ||
+    next.some((entry, i) => entry !== cachedSnapshot[i])
+  ) {
+    cachedSnapshot = next;
+  }
+  return cachedSnapshot;
+}
+
+function getServerSnapshot(): Entry[] {
+  return EMPTY;
+}
+
 function emitChange() {
   for (const listener of listeners) listener();
 }
 
 export default function Home() {
-  const entries = useSyncExternalStore(
-    subscribe,
-    loadEntries,
-    () => [],
-  );
+  const entries = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const setEntries = useCallback(
     (updater: (prev: Entry[]) => Entry[]) => {

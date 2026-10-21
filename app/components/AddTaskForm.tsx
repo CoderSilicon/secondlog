@@ -10,9 +10,7 @@ type AddTaskFormProps = {
 const fieldClass =
   "w-full border-0 border-b border-neutral-800 bg-transparent px-0 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
 
-function subscribeNoop() {
-  return () => {};
-}
+const subscribeNoop = () => () => {};
 
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const today = useSyncExternalStore(subscribeNoop, todayDateStr, () => "");
