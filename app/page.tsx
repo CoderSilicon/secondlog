@@ -4,12 +4,10 @@ import { useCallback, useSyncExternalStore } from "react";
 import AddTaskForm from "@/app/components/AddTaskForm";
 import TaskList from "@/app/components/TaskList";
 import {
-  formatDuration,
   loadEntries,
   loadEntriesRaw,
   saveEntries,
   toCsv,
-  totalDuration,
   type Entry,
 } from "@/app/lib/entries";
 
@@ -88,8 +86,6 @@ export default function Home() {
     download("secondlog.csv", toCsv(entries), "text/csv");
   }
 
-  const total = totalDuration(entries);
-
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-12">
       <h1 className="text-lg font-semibold tracking-tight text-neutral-300">
@@ -101,37 +97,31 @@ export default function Home() {
       </div>
 
       <section className="mt-10">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-xs uppercase tracking-wide text-neutral-600">
-            {entries.length === 0
-              ? "No time logged"
-              : `${formatDuration(total)} across ${entries.length} ${
-                  entries.length === 1 ? "task" : "tasks"
-                }`}
-          </p>
-          {entries.length > 0 && (
-            <div className="flex gap-3 text-xs text-neutral-500">
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="hover:text-neutral-100"
-              >
-                Export JSON
-              </button>
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="hover:text-neutral-100"
-              >
-                Export CSV
-              </button>
-            </div>
-          )}
-        </div>
         <div className="hidden grid-cols-[6rem_1fr_auto_4rem] items-center gap-x-4 border-b border-neutral-800 pb-2 text-xs font-medium uppercase tracking-wide text-neutral-600 sm:grid">
           <span>Time</span>
           <span>Task</span>
-          <span className="text-right">Actions</span>
+          <span className="text-right">
+            {entries.length > 0 ? (
+              <span className="flex justify-end gap-3 normal-case tracking-normal">
+                <button
+                  type="button"
+                  onClick={handleExportJson}
+                  className="hover:text-neutral-200"
+                >
+                  Export JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="hover:text-neutral-200"
+                >
+                  Export CSV
+                </button>
+              </span>
+            ) : (
+              "Actions"
+            )}
+          </span>
           <span />
         </div>
         <TaskList entries={entries} onUpdate={handleUpdate} onDelete={handleDelete} />

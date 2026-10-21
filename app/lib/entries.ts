@@ -68,20 +68,6 @@ export function durationMs(entry: Entry): number {
   return ms > 0 ? ms : 0;
 }
 
-export function formatDuration(ms: number): string {
-  if (ms <= 0) return "0m";
-  const totalMinutes = Math.round(ms / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  if (hours === 0) return `${minutes}m`;
-  if (minutes === 0) return `${hours}h`;
-  return `${hours}h ${minutes}m`;
-}
-
-export function totalDuration(entries: Entry[]): number {
-  return entries.reduce((sum, entry) => sum + durationMs(entry), 0);
-}
-
 export function toCsv(entries: Entry[]): string {
   const header = ["title", "description", "start", "end", "duration_minutes"];
   const rows = entries.map((entry) => [

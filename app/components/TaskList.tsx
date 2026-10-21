@@ -5,8 +5,6 @@ import { DeleteIcon, EditIcon } from "@/app/components/icons";
 import {
   combineDateAndTime,
   dateFromIso,
-  durationMs,
-  formatDuration,
   formatTime,
   isValidRange,
   timeFromIso,
@@ -52,9 +50,6 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
               </span>
               <span className="flex items-center gap-1.5">
                 E-{formatTime(entry.endDate)}
-              </span>
-              <span className="mt-0.5 text-[11px] font-normal text-neutral-600">
-                {formatDuration(durationMs(entry))}
               </span>
             </span>
             <span className="order-1 min-w-0 sm:order-2">
