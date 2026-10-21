@@ -54,7 +54,7 @@ The app is local by construction, and that is enforced rather than promised:
 - **No accounts, cookies, analytics, or third-party scripts**, and a CSP of `default-src 'self'` would block them if one were added.
 - Security headers (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and the CSP) are set in `next.config.ts`.
 
-[`SECURITY.md`](SECURITY.md) covers the guarantees, what they do *not* protect against, and how to verify them. [`docs/architecture.md`](docs/architecture.md) covers the component map, the data flow, and the trust boundary.
+[`SECURITY.md`](SECURITY.md) covers the guarantees, what they do *not* protect against, and how to verify them. [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) covers the component map, the data flow, and the trust boundary.
 
 ## Project structure
 
@@ -75,14 +75,3 @@ devpost/                    # Planning documents: scope, PRD, spec, build checkl
 
 Built with [Next.js](https://nextjs.org) (App Router), [React](https://react.dev), TypeScript, and [Tailwind CSS](https://tailwindcss.com).
 
-## Planning documents
-
-The `devpost/` folder keeps the project's planning trail — the scope, PRD, technical spec, build checklist, and a generated app map. It stays in the repository because it shows how the app was designed, and it helps anyone picking the project up later.
-
-## License
-
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — © 2026 CoderSilicon.
-
-You are free to share and adapt this project for **non-commercial** purposes, as long as you give appropriate credit. Commercial use is not permitted. The full terms are in [LICENSE](LICENSE).
-
-GitHub only auto-detects a fixed set of licences, and CC BY-NC is not one of them, so this repository shows no licence badge in the sidebar — the terms live in `LICENSE` and here.
