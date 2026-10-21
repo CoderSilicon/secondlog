@@ -21,11 +21,11 @@ Please give a reasonable window to publish a fix before disclosing publicly.
 
 ---
 
-## The short version
+## The Intro
 
-SecondLog is a local-only, single-page app. There is no backend, no database, no accounts, no analytics, and no third-party scripts. Your task log never leaves the browser: it is stored in `localStorage` under the key `secondlog.entries`, and the page makes no network requests while you use it.
+SecondLog is a *local-only, single-page app*. There is *no backend, no database, no accounts, no analytics, and no third-party scripts*. Your task log never *leaves the browser:* it is stored in `localStorage` under the key `secondlog.entries`, and the page makes no network requests while you use it.
 
-The full architecture is in [`docs/architecture.md`](docs/architecture.md).
+The full architecture is in [`./ARCHITECTURE.md`](/ARCHITECTURE.md).
 
 ## What the architecture guarantees
 
@@ -61,7 +61,7 @@ In development the policy adds `'unsafe-eval'` and `ws:`/`wss:` to `connect-src`
 Be precise about this — the guarantee is "your data does not leave your browser", not "your data is protected".
 
 - **Other code in your browser.** `localStorage` is not encrypted, and any script running on the same origin can read it. A malicious extension, or another application served from `http://127.0.0.1:3000`, can read every entry.
-- **Local port squatting.** Any local process can bind port 3000 before the app starts and serve a page on the same origin, which would share the same `localStorage`. Binding to loopback prevents remote access; it does not prevent another local user.
+- **Port squatting.** Any local process can bind port 3000 before the app starts and serve a page on the same origin, which would share the same `localStorage`. Binding to loopback prevents remote access; it does not prevent another local user.
 - **Physical or account access to the machine.** Anyone who can open the browser profile can read the log. "Clear site data" wipes it permanently — export first.
 - **Supply chain.** `npm install` runs third-party code at build time. Dependencies are pinned in `package-lock.json`; review it before running.
 - **The build tool's telemetry.** The Next.js CLI can send anonymous usage data. That is the toolchain, not the app, and it can be turned off with `npx next telemetry disable`.

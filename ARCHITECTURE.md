@@ -1,14 +1,14 @@
 # Architecture
 
-SecondLog is a statically prerendered single page. All state lives in the browser. There is no API, no database, no account system, and no third-party code at runtime.
+SecondLog is a prerendered single page. All state lives in the browser. There is *no API, no database, no account system, and no third-party* code at runtime.
 
 The security consequences of this shape are described in [`../SECURITY.md`](../SECURITY.md).
 
-## The one-paragraph version
+## The Intro
 
-Next.js prerenders a single page at build time and serves it. That page hydrates into a React client component that owns the whole UI and the whole state. When you log a task, the entry is validated in the browser, written to `localStorage`, and read back on the next load. The server never sees an entry, because the browser never sends one.
+Next.js prerenders a single page at build time and serves it. That page hydrates into a React client component that owns the whole UI and the whole state. When you log a task, the entry is validated in the browser, written to `localStorage`, and read back on the next load. The *server never sees an entry*, because the browser never sends one.
 
-## Component map
+## Files Description
 
 | File | Role |
 | --- | --- |
@@ -22,15 +22,15 @@ Next.js prerenders a single page at build time and serves it. That page hydrates
 
 ## Data flow
 
-1. The form holds its own field state in React.
+1. The form holds its own field state.
 2. On submit, `combineDateAndTime(date, time)` turns a `YYYY-MM-DD` date plus an `HH:MM:SS` time into an ISO timestamp, rejecting values that do not round-trip (an invalid `2026-02-30` never becomes a Date). `isValidRange` rejects an end before its start. Cross-midnight ranges are valid because the end carries its own date.
-3. A valid entry `{ id, title, description, startDate, endDate }` is built.
+3. Then, a valid entry `{ id, title, description, startDate, endDate }` is built.
 4. `saveEntries` serialises the whole array to `localStorage["secondlog.entries"]`.
 5. `useSyncExternalStore` in `app/page.tsx:45` re-reads the raw string, and the list re-renders.
 
-Nothing in that chain is asynchronous, and nothing in it leaves the page.
+Nothing in that chain is asynchronous, and nothing in it leaves the page to *GET or POST requests*
 
-## Trust boundaries
+## Boundaries
 
 There is exactly one: the browser.
 
@@ -73,8 +73,3 @@ The array lives under the single key `secondlog.entries`. `loadEntries` returns 
 | End before start | Rejected by `isValidRange` |
 | Cross-midnight range | Valid: the end has its own date |
 
-## If you extend it
-
-- **Sync or accounts** would add the first network path in the project, and the "nothing leaves your machine" property would stop being true by default. Make it opt-in and say so loudly in the README.
-- **A live timer** would need a running interval and a "currently running" state, which the current model deliberately does not have: every entry is a completed, dated record.
-- **Statistics** can be derived from the stored timestamps alone, with no new data and no new permissions.
