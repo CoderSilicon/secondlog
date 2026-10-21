@@ -23,13 +23,15 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The server is bound to the loopback address, so it is reachable from this machine only.
 
 ```bash
 npm run build   # production build
 npm run start   # serve the production build
 npm run lint    # eslint
 ```
+
+`localStorage` is per-origin, and `http://127.0.0.1:3000` and `http://localhost:3000` are different origins — stay on one URL, or the log will look empty on the other. Use **Export → JSON** to move entries across.
 
 ## How it works
 
@@ -41,6 +43,18 @@ The whole app is one client-rendered page. The interesting logic lives in `app/l
 - `toCsv(entries)` renders the list as CSV, quoting any cell that contains a comma, quote, or newline.
 
 Entries are stored as `{ id, title, description, startDate, endDate }` under the single `localStorage` key `secondlog.entries`. `page.tsx` holds them in React state and writes the full array back to storage on every add, edit, and delete; a read failure is treated as an empty list rather than an error. Nothing is sent anywhere — there is no backend.
+
+## Security and privacy
+
+The app is local by construction, and that is enforced rather than promised:
+
+- **No network at runtime.** There is no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, or beacon anywhere in `app/`; fonts are self-hosted at build time.
+- **Loopback only.** The server binds `127.0.0.1`, so it is not reachable from the network.
+- **Your entries never reach the server.** They live in `localStorage` and are read back by the browser.
+- **No accounts, cookies, analytics, or third-party scripts**, and a CSP of `default-src 'self'` would block them if one were added.
+- Security headers (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and the CSP) are set in `next.config.ts`.
+
+[`SECURITY.md`](SECURITY.md) covers the guarantees, what they do *not* protect against, and how to verify them. [`docs/architecture.md`](docs/architecture.md) covers the component map, the data flow, and the trust boundary.
 
 ## Project structure
 
@@ -55,6 +69,7 @@ app/
     ├── TaskList.tsx        # Rows, inline edit, delete, empty state
     ├── ExportMenu.tsx      # JSON / CSV export
     └── icons.tsx           # Inline SVG icons
+docs/architecture.md        # How the app is put together and why it cannot phone home
 devpost/                    # Planning documents: scope, PRD, spec, build checklist, app map
 ```
 
