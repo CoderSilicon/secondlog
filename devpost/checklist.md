@@ -9,45 +9,35 @@ Build mode: fast
 
 ## Slices
 
-- [x] **1. You can type a task and watch a live timer run**
-  Becomes usable: A running Next.js app on a dark page where you type a task and hit start; the timer counts up and shows the exact start timestamp. Nothing is saved yet.
-  Why now: The live timer is the unique kernel (`scope.md > The Unique Kernel`), so it lands first — scaffold, input, start control, and the ticking clock all prove the core idea end to end.
-  PRD ref: `prd.md > The Core Journey` (steps 1-4), `prd.md > Screens and Layout`
-  Spec ref: `spec.md > Components` (Page, Task Input + Start/Stop control, Timer Display), `spec.md > File Structure`, `spec.md > Look and Feel`
-  Build: Scaffold the project per the spec's file structure (Next.js latest App Router + TypeScript + Tailwind, dark theme), add the task input + start control and the timer display that counts elapsed time up and shows the start timestamp while running.
-  Verify (mechanical): Run `npm run dev` and confirm it starts with no errors; load `http://localhost:3000`, type a description, click start, and confirm the elapsed counter increments and the start timestamp is shown.
-  Learner check: Open the app, type a task, hit start, and watch the counter — does the dark, minimal page feel like the stopwatch you pictured?
-  Commit: `Add dark page with task input and live timer`
+- [x] **1. You can add a task and it appears as a row**
+  Becomes usable: A running Next.js dashboard on a dark page with an add-task form (description, start time, end time); submitting adds the task and it appears as a row showing description + `start → end` to the second. Nothing persists yet.
+  Why now: Proves the whole path end to end on the first slice — scaffold, form, task state, row render — so every later slice has somewhere to land. The dashboard entry is the unique kernel (`scope.md > The Unique Kernel`).
+  PRD ref: `prd.md > The Core Journey` (steps 1-4), `prd.md > Screens and Layout`, `prd.md > Features and Behavior > Adding a task`
+  Spec ref: `spec.md > Components` (Page, Add Task Form, Task List and Row, Storage helpers), `spec.md > File Structure`, `spec.md > Look and Feel`
+  Build: Scaffold the project per the spec's file structure (Next.js latest App Router + TypeScript + Tailwind, dark theme), add the add-task form and the task list rendering newest-first with `HH:MM:SS` formatting, combining date+time into ISO via `combineDateAndTime`. Empty state placeholder. No persistence yet.
+  Verify (mechanical): Run `npm run dev` and confirm it starts with no errors; load `http://localhost:3000`, add a task with a description and start/end times, and confirm it renders as a row with both times to the second; reload with no state and confirm the empty-state placeholder shows.
+  Learner check: Open the dashboard, add a task with its description and times, and check the row — does the list feel like the Notion-style dashboard you pictured?
+  Commit: `Add dashboard with add-task form and task list`
 
-- [ ] **2. Stopping saves an entry to the log**
-  Becomes usable: Hit stop and the finished entry — description + exact `start → end` — appears at the top of the log, newest first. Empty state shows a placeholder before anything is logged.
-  Why now: This closes the core loop (`scope.md > The Core Loop`); the precision payoff only exists once stop produces a visible, second-precision entry.
-  PRD ref: `prd.md > The Core Journey` (step 5), `prd.md > Features and Behavior > The log`, `prd.md > States and Boundaries` (empty state, after stop)
-  Spec ref: `spec.md > Components` (Entry Log, Storage helpers), `spec.md > Data Model`
-  Build: Add the entry log component rendering newest-first with `HH:MM:SS` formatting, the empty-state placeholder, and the stop handler that builds `{ id, description, startDate, endDate }` and prepends it to in-memory state. Use the `formatTime` helper from `lib/entries.ts`.
-  Verify (mechanical): Load the app, start and stop a task, and confirm an entry renders at the top with description and both timestamps to the second; reload with no saved state and confirm the empty-state placeholder shows.
-  Learner check: Start and stop a couple of tasks and check the log — are the exact start and end times shown the way you wanted?
-  Commit: `Stop adds a dated entry to the log`
+- [x] **2. You can edit and delete tasks**
+  Becomes usable: Click a row to edit its description or times (save/cancel), or delete it — the list updates immediately.
+  Why now: The PRD now includes edit and delete (`prd.md > Features and Behavior > Editing a task`, `Deleting a task`); a manual dashboard needs correction and removal, so this lands before persistence.
+  PRD ref: `prd.md > Features and Behavior > Editing a task`, `prd.md > Features and Behavior > Deleting a task`, `prd.md > States and Boundaries` (editing state, invalid add)
+  Spec ref: `spec.md > Components` (Task List and Row), `spec.md > Important Failure Modes`
+  Build: Make each row switch to editable fields (description, start, end) with save/cancel, and add a delete control; validate on save (empty description, invalid times, end before start) and keep the list order stable.
+  Verify (mechanical): Add a task, edit its description and times and confirm the row updates; delete a row and confirm it disappears; try saving an end time earlier than the start and confirm it is rejected.
+  Learner check: Edit one task's times and delete another — did both behave the way you expected?
+  Commit: `Add inline edit and delete for tasks`
 
-- [ ] **3. Starting a new task auto-stops the running one**
-  Becomes usable: While a task runs, starting another stops the first (saving it) and begins the new one — timestamps never overlap.
-  Why now: This is the one non-obvious behavior in the loop (`prd.md > Features and Behavior > Starting a task while another is running`); getting the state transition right now keeps the log honest before persistence locks it in.
-  PRD ref: `prd.md > Features and Behavior > Starting a task while another is running`, `prd.md > States and Boundaries` (single task at a time)
-  Spec ref: `spec.md > The Core Journey Through the System` (step 4)
-  Build: Make start, when a task is already running, first finalize the running entry (with its real end time) into the log and then start the new one; keep the start/stop button labels consistent with the state.
-  Verify (mechanical): Start task A, let it run, then start task B; confirm A appears in the log with a real end time and B is now running, with no overlapping ranges.
-  Learner check: Start one task, then start another without stopping — did the first one land in the log and the second take over?
-  Commit: `Auto-stop the previous task when a new one starts`
-
-- [ ] **4. Entries survive a refresh**
-  Becomes usable: Entries are still in the log after reloading or reopening the page, because they're saved in the browser.
+- [ ] **3. Tasks survive a refresh**
+  Becomes usable: Tasks are still in the list after reloading or reopening the page, because they're saved in the browser.
   Why now: Persistence is the last piece the PRD promises (`prd.md > States and Boundaries` — persistence); it's low-risk and leaves the PoC complete.
   PRD ref: `prd.md > States and Boundaries` (persistence)
   Spec ref: `spec.md > Data Model`, `spec.md > Components` (Storage helpers), `spec.md > Important Failure Modes`
-  Build: Add `loadEntries`/`saveEntries` in `lib/entries.ts` wrapping `localStorage` under the `secondlog.entries` key; initialize state from storage on mount, write the full array on every stop, and treat a read failure as an empty list rather than crashing.
-  Verify (mechanical): Add two entries, reload the page, and confirm both are re-rendered newest-first from `localStorage`; confirm a blocked/failed read falls back to the empty state without an error.
-  Learner check: Add an entry, refresh the page, and confirm your entry is still there.
-  Commit: `Persist entries to localStorage`
+  Build: Add `loadEntries`/`saveEntries` in `lib/entries.ts` wrapping `localStorage` under the `secondlog.entries` key; initialize state from storage on mount, write the full array on every add, edit, and delete, and treat a read failure as an empty list rather than crashing.
+  Verify (mechanical): Add two tasks, reload the page, and confirm both are re-rendered newest-first from `localStorage`; confirm a blocked/failed read falls back to the empty state without an error.
+  Learner check: Add a task, refresh the page, and confirm your task is still there.
+  Commit: `Persist tasks to localStorage`
 
 ## Hands-on Checkpoints
 

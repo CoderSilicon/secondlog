@@ -5,65 +5,66 @@ status: approved
 
 # SecondLog — Product Requirements
 
-A minimal, single-page task timer for someone who wants an exact record — what was done, down to the second — with zero setup. Source: `scope.md > The Unique Kernel`, `The Core Loop`, `POC Boundary`.
+A minimal, single-screen task dashboard for someone who wants an exact record — what was done and exactly when — entered directly, down to the second. Source: `scope.md > The Unique Kernel`, `The Core Loop`, `POC Boundary`.
 
 ## The Core Journey
-1. Someone opens the app. They see a single dark page: a task input field, a start button, a timer area, and a log of past entries below.
-2. First use: the log is empty, showing a short placeholder ("No tasks yet").
-3. They type what they're doing ("review PR #42") and hit start.
-4. The timer area comes alive: elapsed time counting up, plus the exact start timestamp.
-5. They hit stop. The finished entry lands at the top of the log: description, start time, end time — both shown to the second (e.g., `review PR #42 — 14:03:27 → 14:47:12`).
-6. To log again, they type a new task and hit start — the loop repeats in seconds.
-7. Success: a stack of second-precision entries accumulated with no setup, surviving a page refresh.
+1. Someone opens the app. They see a single dark page: an add-task form at the top (description, start time, end time) and a list of task rows below.
+2. First use: the list is empty, showing a short placeholder ("No tasks yet").
+3. They type a task description, set the start time and end time, and add it.
+4. The task appears as a row in the list showing its description and `start → end` times, to the second (e.g., `review PR #42 — 14:03:27 → 14:47:12`).
+5. They add more tasks the same way.
+6. They can edit a row's description or times, or delete a row.
+7. Success: a clean list of second-precision task records, all in one place, surviving a page refresh.
 
 ## Screens and Layout
 One page, no navigation.
-- **Top:** task description input + start/stop button.
-- **Middle:** timer area — visible while a task runs (elapsed time counting up + start timestamp).
-- **Below:** log of completed entries, newest first.
+- **Top:** add-task form — description input, start time field, end time field, and an add button.
+- **Below:** the task list — rows with description + start → end, newest first, each with edit and delete controls.
 
 ## Look and Feel
 - Dark theme (learner's choice).
-- Minimal, instant, clinical precision — "a stopwatch that happens to take notes." Timer weight/typography left to build-time judgment within this character; must not feel like a generic bloated app.
-- Second-precision times displayed prominently in the log.
+- Notion-style: clean, calm, minimal — tasks as rows in a list, entered from a form above. Clinical precision: the exact times are what stand out. Must not feel like a generic bloated app.
+- Second-precision times displayed prominently in the list.
 
 ## Features and Behavior
 
-### Logging a task
-- User types a description and hits start; the timer begins immediately.
-- While running: elapsed time counts up and the start timestamp is shown, same interface.
-- User hits stop; entry is saved with exact start and end timestamps (to the second) and appears in the log.
+### Adding a task
+- User enters a description and a start and end time, then adds it.
+- New task appears as a row at the top of the list, times shown to the second.
+- Empty description or missing/invalid times block the add (see States and Boundaries).
 
-### Starting a task while another is running
-- Starting a new task automatically stops the running one; the finished entry is saved first, then the new one begins. Timestamps never overlap.
+### Editing a task
+- User can edit an existing row's description, start time, and end time.
+- Changes save back to the list and persist.
 
-### The log
+### Deleting a task
+- User can remove a row; it disappears from the list and does not come back after refresh.
+
+### The task list
 - Newest first. Each row: description + start → end, exact to the second.
-- Empty state: short placeholder ("No tasks yet") before anything is logged.
-- Entries persist across a page refresh (same browser).
+- Empty state: short placeholder ("No tasks yet") before anything is added.
+- Tasks persist across a page refresh (same browser).
 
 ## States and Boundaries
-- **Empty state** — log shows placeholder; timer area idle; start disabled or no-op with empty description.
-- **Running state** — input/start button behave as stop; timer counts up live.
-- **After stop** — entry appears at top of log; interface returns to idle.
-- **Persistence** — completed entries survive refresh, local to the browser. Nothing leaves the machine.
-- **Single task at a time** — enforced by auto-stop; no concurrent entries.
+- **Empty state** — list shows placeholder; add form is ready.
+- **Invalid add** — empty description or missing/invalid times: add is disabled or no-op; nothing is saved.
+- **Editing state** — a row switches to editable fields; saving updates it, canceling leaves it unchanged.
+- **Persistence** — tasks survive refresh, local to the browser. Nothing leaves the machine.
 
 ## Product Decisions
-- Dark theme — learner's choice; fits the precision/stopwatch identity.
-- Sign-in is out of the PoC entirely — learner confirmed it "passes"; recorded as a later enhancement.
-- Auto-stop on new start — prevents overlapping timestamps without extra UI.
-- One page, everything visible — "instantaneous UI" without navigation.
+- Dark theme — learner's choice; fits the precise, minimal identity.
+- Manual entry, not a live timer — learner's revision: a dashboard of tasks entered with their own times, not a stopwatch.
+- Edit and delete included — learner reversed the earlier cut after the pivot; a manual dashboard needs correction and removal.
+- One page, everything visible — no navigation.
 
 ## What We're Building
-- Single dark-themed page: input + start/stop, live timer (elapsed + start timestamp), log newest-first with second-precision times.
-- Auto-stop behavior for consecutive tasks.
-- Empty-state placeholder.
-- Local persistence of entries across refresh.
+- Single dark dashboard: add-task form (description, start, end) + task list newest-first with second-precision times.
+- Edit and delete rows.
+- Empty-state placeholder and invalid-input guard.
+- Local persistence across refresh.
 
 ## Deferred From the POC
-- **Sign-in / accounts** — explicitly optional then cut; would consume the build budget. Entries stay local to the browser.
-- **Edit or delete entries** — not needed to prove the kernel.
+- **Sign-in / accounts** — explicitly optional then cut; would consume the build budget. Tasks stay local to the browser.
 - **Stats/aggregates** — totals per day/task; interesting, not proof-critical.
 
 ## Possible Later Enhancements
@@ -77,4 +78,4 @@ One page, no navigation.
 - No mobile app — responsive web page is enough for the demo.
 
 ## Open Questions
-- Timer visual weight (big/bold vs compact) — intentionally left to build within the dark, minimal character; not blocking.
+- Time input format (typed `HH:MM:SS` vs. a time picker) — left to build within the minimal character; either satisfies exact-to-the-second.

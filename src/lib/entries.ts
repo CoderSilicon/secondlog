@@ -5,11 +5,6 @@ export type Entry = {
   endDate: string;
 };
 
-export type RunningTask = {
-  description: string;
-  startDate: string;
-};
-
 const STORAGE_KEY = "secondlog.entries";
 
 function pad(n: number): string {
@@ -21,12 +16,44 @@ export function formatTime(iso: string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-export function formatDuration(ms: number): string {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+export function todayDateStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function timeFromIso(iso: string): string {
+  return formatTime(iso);
+}
+
+export function combineDateAndTime(dateStr: string, timeStr: string): string | null {
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  const timeMatch = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(timeStr);
+  if (!dateMatch || !timeMatch) return null;
+  const [, y, mo, day] = dateMatch;
+  const [, h, mi, s] = timeMatch;
+  const d = new Date(
+    Number(y),
+    Number(mo) - 1,
+    Number(day),
+    Number(h),
+    Number(mi),
+    Number(s ?? "0"),
+  );
+  if (Number.isNaN(d.getTime())) return null;
+  if (
+    d.getFullYear() !== Number(y) ||
+    d.getMonth() !== Number(mo) - 1 ||
+    d.getDate() !== Number(day) ||
+    d.getHours() !== Number(h) ||
+    d.getMinutes() !== Number(mi)
+  ) {
+    return null;
+  }
+  return d.toISOString();
+}
+
+export function isValidRange(startIso: string, endIso: string): boolean {
+  return new Date(endIso).getTime() >= new Date(startIso).getTime();
 }
 
 export function loadEntries(): Entry[] {

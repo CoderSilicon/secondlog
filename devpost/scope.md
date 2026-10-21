@@ -5,35 +5,35 @@ status: approved
 
 # SecondLog (working name)
 
-A minimal task timer: type what you're doing, hit start, hit stop — the app records exactly when it started and ended, down to the second.
+A minimal task dashboard: enter any task with its description and the exact time it started and ended, down to the second — all in one place.
 
 ## The Unique Kernel
-Friction-free precision. One input field and a start/stop control; no projects, tags, clients, or configuration to think about. The payoff is the exact record: what was done, between which precise seconds.
+A minimal, no-fuss dashboard to record any task with its exact start and end time. A single screen where tasks live as rows — description plus precise times — with nothing to configure and nothing hidden.
 
 ## Who It's For
-Someone who wants an exact, no-fuss record of how they spent their time — precise enough to name the seconds — and doesn't want the overhead of a full time-tracking system. They open it, name the task, and go.
+Someone who wants an exact, no-fuss record of what they did and when — precise enough to name the seconds — entered directly on one screen, without the overhead of a full time-tracking system.
 
 ## The Core Loop
-Open the app → type a short task description → hit start → work → hit stop → the finished entry (description + exact start and end timestamps) appears in a running log. Repeat. They come back because it's the fastest way to get an exact record without thinking about the tool.
+Open the dashboard → add a task (description + its start and end times) → it appears as a row in the list → review, edit, or remove rows as needed. They come back because it's the fastest way to keep an exact task record visible in one place.
 
 ## Inspiration & Identity
-Minimal, instant, clinical precision. The interface should feel like a stopwatch that happens to take notes — nothing between the user and the running timer.
+Notion-style: a clean, calm workspace where tasks are rows in a list, entered from a form at the top. Minimal and clinical precision — the exactness of the times is what stands out, not chrome.
 
 ## Why This Matters to the Learner
 Wants a tool that is "specific, minimal and exact without needing to think much of tasks" — an exercise in building something deliberately small and fast, and in practicing logic building and working with AI.
 
 ## What "Working" Looks Like
-Someone opens the app, types "review PR #42", hits start — the timer visibly runs. They hit stop. The entry lands in a list showing "review PR #42 — 14:03:27 → 14:47:12", exact to the second. Starting another task takes a couple of seconds. The "oh, that's cool" beat: seeing the exact second-precision timestamps stack up in the log with zero setup.
+Someone opens the dashboard, enters "review PR #42" with a start and end time, and it appears as a row showing "review PR #42 — 14:03:27 → 14:47:12", exact to the second. They add a few more the same way. The "oh, that's cool" beat: a clean list of second-precision task records accumulated in one place with zero setup, each editable or removable.
 
 ## The POC Boundary
-- One page: timer input + start/stop + log of past entries
-- Task description (text)
-- Automatic start/end timestamps, displayed to the second
-- Entries persist (survive a page refresh)
-- Instant, responsive UI (Next.js App Router + Tailwind)
+- One dashboard page: an add-task form on top + a list of task rows below
+- Each task: description, start time, end time — entered manually
+- Times displayed to the second
+- Edit and delete rows
+- Tasks persist (survive a page refresh)
+- Instant, responsive UI (Next.js App Router + Tailwind), dark theme
 
 ## Later
-- Editing or deleting entries
 - Tags, projects, or categories
 - Stats/aggregates (totals per day, per task type)
 - Accounts / multi-user
