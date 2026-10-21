@@ -66,4 +66,8 @@ The `devpost/` folder keeps the project's planning trail — the scope, PRD, tec
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — © 2026 CoderSilicon.
+
+You are free to share and adapt this project for **non-commercial** purposes, as long as you give appropriate credit. Commercial use is not permitted. The full terms are in [LICENSE](LICENSE).
+
+GitHub only auto-detects a fixed set of licences, and CC BY-NC is not one of them, so this repository shows no licence badge in the sidebar — the terms live in `LICENSE` and here.

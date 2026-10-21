@@ -2,7 +2,7 @@
   "name": "secondlog",
   "version": "0.1.0",
   "description": "A minimal, local-first log of what you did and exactly when — to the second.",
-  "license": "MIT",
+  "license": "CC-BY-NC-4.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CoderSilicon/secondlog.git"
