@@ -88,7 +88,10 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
 }
 
 const fieldClass =
-  "w-full border-0 border-b border-neutral-800 bg-transparent px-0 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
+  "w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
+
+const labelClass =
+  "mb-1 block text-xs font-medium uppercase tracking-wide text-neutral-500";
 
 function EditableRow({
   entry,
@@ -133,78 +136,96 @@ function EditableRow({
   }
 
   return (
-    <li className="space-y-3 border-b border-neutral-900 py-4">
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Task title"
-        autoFocus
-        className={fieldClass}
-      />
-      <input
-        type="text"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Description (optional)"
-        className={fieldClass}
-      />
+    <li className="my-3 rounded-lg border border-neutral-800 border-l-2 border-l-neutral-300 bg-neutral-900/60 p-4">
+      <span className="mb-3 block text-xs font-medium uppercase tracking-wide text-neutral-400">
+        Editing
+      </span>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <span className="text-xs uppercase tracking-wide text-neutral-600">
-            Start
-          </span>
+      <div className="space-y-3">
+        <div>
+          <label className={labelClass} htmlFor={`title-${entry.id}`}>
+            Title
+          </label>
           <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className={`font-mono ${fieldClass}`}
-          />
-          <input
-            type="time"
-            step="1"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-            className={`font-mono ${fieldClass}`}
+            id={`title-${entry.id}`}
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Task title"
+            autoFocus
+            className={fieldClass}
           />
         </div>
-        <div className="space-y-2">
-          <span className="text-xs uppercase tracking-wide text-neutral-600">
-            End
-          </span>
+        <div>
+          <label className={labelClass} htmlFor={`desc-${entry.id}`}>
+            Description
+          </label>
           <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className={`font-mono ${fieldClass}`}
+            id={`desc-${entry.id}`}
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Optional"
+            className={fieldClass}
           />
-          <input
-            type="time"
-            step="1"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-            className={`font-mono ${fieldClass}`}
-          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-3">
+            <span className="block text-xs font-medium uppercase tracking-wide text-neutral-500">
+              Start
+            </span>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className={`font-mono ${fieldClass}`}
+            />
+            <input
+              type="time"
+              step="1"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              className={`font-mono ${fieldClass}`}
+            />
+          </div>
+          <div className="space-y-3">
+            <span className="block text-xs font-medium uppercase tracking-wide text-neutral-500">
+              End
+            </span>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className={`font-mono ${fieldClass}`}
+            />
+            <input
+              type="time"
+              step="1"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              className={`font-mono ${fieldClass}`}
+            />
+          </div>
         </div>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-3 text-xs text-red-400">{error}</p>}
 
-      <div className="flex gap-4 text-xs">
-        <button
-          type="button"
-          onClick={handleSave}
-          className="text-neutral-100 hover:underline"
-        >
-          Save
-        </button>
+      <div className="mt-4 flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="text-neutral-500 hover:text-neutral-200"
+          className="rounded-md border border-neutral-700 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-300 hover:border-neutral-500 hover:text-neutral-100"
         >
           Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleSave}
+          className="rounded-md bg-neutral-100 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-900 hover:bg-white"
+        >
+          Save
         </button>
       </div>
     </li>
