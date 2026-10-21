@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { combineDateAndTime, isValidRange, newId, todayDateStr, type Entry } from "@/lib/entries";
 
 type AddTaskFormProps = {
@@ -9,10 +9,14 @@ type AddTaskFormProps = {
 
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const [description, setDescription] = useState("");
-  const [date, setDate] = useState(todayDateStr());
+  const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDate(todayDateStr());
+  }, []);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

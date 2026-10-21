@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AddTaskForm from "@/components/AddTaskForm";
 import TaskList from "@/components/TaskList";
-import { type Entry } from "@/lib/entries";
+import { loadEntries, saveEntries, type Entry } from "@/lib/entries";
 
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([]);
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    setEntries(loadEntries());
+    hydrated.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    saveEntries(entries);
+  }, [entries]);
 
   function handleAdd(entry: Entry) {
     setEntries((prev) => [entry, ...prev]);

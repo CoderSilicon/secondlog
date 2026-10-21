@@ -29,7 +29,7 @@ Build mode: fast
   Learner check: Edit one task's times and delete another — did both behave the way you expected?
   Commit: `Add inline edit and delete for tasks`
 
-- [ ] **3. Tasks survive a refresh**
+- [x] **3. Tasks survive a refresh**
   Becomes usable: Tasks are still in the list after reloading or reopening the page, because they're saved in the browser.
   Why now: Persistence is the last piece the PRD promises (`prd.md > States and Boundaries` — persistence); it's low-risk and leaves the PoC complete.
   PRD ref: `prd.md > States and Boundaries` (persistence)
@@ -89,3 +89,5 @@ Activity mode: [live app and editor, explicit static fallback, focused alternati
 
      One bullet per revision, no dates. This is how plan adaptation gets recorded,
      and it replaces any separate log. -->
+
+- Next.js 16 refuses to prerender a `new Date()` call during render in a client component (`todayDateStr()` as the date field's initial state broke `next build`). The build discovered it via the production build's prerender error; fixed by defaulting the date inside a `useEffect` instead of during render.
