@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SecondLog
 
-## Getting Started
+**A minimal, local-first log of what you did and exactly when — to the second.**
 
-First, run the development server:
+SecondLog is a single-screen task dashboard. You add a task with its start and end time, and it appears as a row in a calm, dark list you can edit, delete, and export. There is no timer to start, no account to create, and no data leaving your machine.
+
+## What it does
+
+- **Log a task** — a title, an optional description, and a start and end date + time, precise to the second.
+- **Read the list** — every entry on one page, newest first, times shown in tabular monospace.
+- **Fix mistakes** — edit any row inline (or cancel), delete a row.
+- **Keep it** — entries persist in the browser's `localStorage` and survive a refresh.
+- **Take it out** — export everything as JSON or CSV from the Export menu.
+
+Deliberately not included: no accounts, no projects/tags/clients, no live stopwatch, no charts or reports, no server. A log that stays exact is a log that stays small.
+
+## Running it
+
+Requires Node.js 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # eslint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+The whole app is one client-rendered page. The interesting logic lives in `app/lib/entries.ts`:
 
-To learn more about Next.js, take a look at the following resources:
+- `combineDateAndTime(dateStr, timeStr)` turns a `YYYY-MM-DD` date plus an `HH:MM:SS` time into an ISO timestamp, and rejects values that don't round-trip (e.g. `2026-02-30`).
+- `isValidRange(startIso, endIso)` enforces that an entry can't end before it starts — crossing midnight is fine, since the end has its own date.
+- `formatTime(iso)` / `dateFromIso(iso)` format a stored ISO string back for display and for the edit form.
+- `toCsv(entries)` renders the list as CSV, quoting any cell that contains a comma, quote, or newline.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Entries are stored as `{ id, title, description, startDate, endDate }` under the single `localStorage` key `secondlog.entries`. `page.tsx` holds them in React state and writes the full array back to storage on every add, edit, and delete; a read failure is treated as an empty list rather than an error. Nothing is sent anywhere — there is no backend.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+app/
+├── layout.tsx              # Root layout, fonts, dark theme, metadata
+├── page.tsx                # The single dashboard: form + list (client component)
+├── globals.css             # Tailwind base styles
+├── lib/entries.ts          # Entry type, validation, formatting, CSV, storage helpers
+└── components/
+    ├── AddTaskForm.tsx     # Title, description, start/end date + time, "Log task"
+    ├── TaskList.tsx        # Rows, inline edit, delete, empty state
+    ├── ExportMenu.tsx      # JSON / CSV export
+    └── icons.tsx           # Inline SVG icons
+devpost/                    # Planning documents: scope, PRD, spec, build checklist, app map
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Built with [Next.js](https://nextjs.org) (App Router), [React](https://react.dev), TypeScript, and [Tailwind CSS](https://tailwindcss.com).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Planning documents
+
+The `devpost/` folder keeps the project's planning trail — the scope, PRD, technical spec, build checklist, and a generated app map. It stays in the repository because it shows how the app was designed, and it helps anyone picking the project up later.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

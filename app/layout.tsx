@@ -14,7 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SecondLog",
-  description: "A minimal task timer that records exactly when you started and stopped.",
+  description:
+    "A minimal, local-first log of what you did and exactly when — to the second.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

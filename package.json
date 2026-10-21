@@ -1,6 +1,12 @@
 {
   "name": "secondlog",
   "version": "0.1.0",
+  "description": "A minimal, local-first log of what you did and exactly when — to the second.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CoderSilicon/secondlog.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
