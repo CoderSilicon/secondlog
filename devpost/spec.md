@@ -67,13 +67,14 @@ One shape, held in `localStorage` under a single key (e.g., `secondlog.entries`)
 ```ts
 type Entry = {
   id: string;          // e.g., crypto.randomUUID()
-  description: string;
+  title: string;       // short task name
+  description: string; // optional longer detail
   startDate: string;   // ISO 8601, e.g., "2026-10-20T14:03:27.000Z"
   endDate: string;     // ISO 8601
 };
 ```
 
-The add form and the edit fields collect a date + an `HH:MM:SS` time; `combineDateAndTime` turns each into an ISO string stored here.
+The add form and the edit fields collect a date + an `HH:MM:SS` time for each side; `combineDateAndTime` turns each into an ISO string stored here.
 
 - **Where it lives:** browser `localStorage` only; never sent anywhere.
 - **How it updates:** in-memory React state is the source of truth while the page is open; every add, edit, and delete writes the full array back to `localStorage`. On mount, state is initialized from `localStorage`.

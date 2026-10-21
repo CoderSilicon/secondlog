@@ -41,9 +41,18 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
         ) : (
           <li
             key={entry.id}
-            className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+            className="group flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3"
           >
-            <span className="text-sm text-neutral-200">{entry.description}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-neutral-100">
+                {entry.title}
+              </span>
+              {entry.description && (
+                <span className="mt-0.5 block text-xs text-neutral-500">
+                  {entry.description}
+                </span>
+              )}
+            </span>
             <span className="flex items-center gap-3">
               <span className="font-mono text-xs tabular-nums text-neutral-500">
                 {formatTime(entry.startDate)} → {formatTime(entry.endDate)}
@@ -73,7 +82,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
 }
 
 const rowInputClass =
-  "rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-sm text-neutral-100 focus:border-neutral-600 focus:outline-none";
+  "w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-600 focus:outline-none";
 
 function EditableRow({
   entry,
@@ -84,6 +93,7 @@ function EditableRow({
   onSave: (entry: Entry) => void;
   onCancel: () => void;
 }) {
+  const [title, setTitle] = useState(entry.title);
   const [description, setDescription] = useState(entry.description);
   const [startDate, setStartDate] = useState(dateFromIso(entry.startDate));
   const [startTime, setStartTime] = useState(timeFromIso(entry.startDate));
@@ -92,9 +102,9 @@ function EditableRow({
   const [error, setError] = useState<string | null>(null);
 
   function handleSave() {
-    const trimmed = description.trim();
-    if (!trimmed) {
-      setError("Enter a description.");
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setError("Enter a title.");
       return;
     }
     const start = combineDateAndTime(startDate, startTime);
@@ -107,71 +117,90 @@ function EditableRow({
       setError("End must be at or after the start.");
       return;
     }
-    onSave({ ...entry, description: trimmed, startDate: start, endDate: end });
+    onSave({
+      ...entry,
+      title: trimmedTitle,
+      description: description.trim(),
+      startDate: start,
+      endDate: end,
+    });
   }
 
   return (
-    <li className="space-y-2 py-3">
+    <li className="space-y-3 py-4">
+      <input
+        type="text"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="Task title"
+        autoFocus
+        className={rowInputClass}
+      />
       <input
         type="text"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        autoFocus
-        className={`w-full ${rowInputClass}`}
+        placeholder="Description (optional)"
+        className={rowInputClass}
       />
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-xs text-neutral-500">
-          Start
-          <span className="flex gap-2">
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className={`font-mono ${rowInputClass}`}
-            />
-            <input
-              type="time"
-              step="1"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              className={`font-mono ${rowInputClass}`}
-            />
-          </span>
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-neutral-500">
-          End
-          <span className="flex gap-2">
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className={`font-mono ${rowInputClass}`}
-            />
-            <input
-              type="time"
-              step="1"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              className={`font-mono ${rowInputClass}`}
-            />
-          </span>
-        </label>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="space-y-2">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+            Start
+          </legend>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className={`font-mono ${rowInputClass}`}
+          />
+          <input
+            type="time"
+            step="1"
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            className={`font-mono ${rowInputClass}`}
+          />
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+            End
+          </legend>
+          <input
+            type="date"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className={`font-mono ${rowInputClass}`}
+          />
+          <input
+            type="time"
+            step="1"
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+            className={`font-mono ${rowInputClass}`}
+          />
+        </fieldset>
+      </div>
+
+      {error && <p className="text-xs text-red-400">{error}</p>}
+
+      <div className="flex gap-2">
         <button
           type="button"
           onClick={handleSave}
-          className="rounded-md bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-900 hover:bg-white"
+          className="rounded-md bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white"
         >
           Save
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1 text-xs text-neutral-400 hover:text-neutral-100"
+          className="rounded-md px-3 py-1.5 text-xs text-neutral-400 hover:text-neutral-100"
         >
           Cancel
         </button>
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
     </li>
   );
 }

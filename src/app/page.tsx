@@ -39,11 +39,11 @@ export default function Home() {
         SecondLog
       </h1>
 
-      <div className="mt-8">
+      <div className="mt-8 rounded-lg border border-neutral-900 bg-neutral-950/50 p-5">
         <AddTaskForm onAdd={handleAdd} />
       </div>
 
-      <section className="mt-6 border-t border-neutral-900 pt-2">
+      <section className="mt-8">
         <TaskList entries={entries} onUpdate={handleUpdate} onDelete={handleDelete} />
       </section>
     </main>
