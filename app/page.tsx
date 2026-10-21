@@ -1,32 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import AddTaskForm from "@/components/AddTaskForm";
-import TaskList from "@/components/TaskList";
-import { loadEntries, saveEntries, type Entry } from "@/lib/entries";
+import { useCallback, useSyncExternalStore } from "react";
+import AddTaskForm from "@/app/components/AddTaskForm";
+import TaskList from "@/app/components/TaskList";
+import { loadEntries, saveEntries, type Entry } from "@/app/lib/entries";
+
+let listeners: Array<() => void> = [];
+
+function subscribe(callback: () => void) {
+  listeners.push(callback);
+  return () => {
+    listeners = listeners.filter((l) => l !== callback);
+  };
+}
+
+function emitChange() {
+  for (const listener of listeners) listener();
+}
 
 export default function Home() {
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const hydrated = useRef(false);
+  const entries = useSyncExternalStore(
+    subscribe,
+    loadEntries,
+    () => [],
+  );
 
-  useEffect(() => {
-    setEntries(loadEntries());
-    hydrated.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated.current) return;
-    saveEntries(entries);
-  }, [entries]);
+  const setEntries = useCallback(
+    (updater: (prev: Entry[]) => Entry[]) => {
+      saveEntries(updater(loadEntries()));
+      emitChange();
+    },
+    [],
+  );
 
   function handleAdd(entry: Entry) {
     setEntries((prev) => [entry, ...prev]);
   }
 
   function handleUpdate(updated: Entry) {
-    setEntries((prev) =>
-      prev.map((e) => (e.id === updated.id ? updated : e)),
-    );
+    setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
   }
 
   function handleDelete(id: string) {

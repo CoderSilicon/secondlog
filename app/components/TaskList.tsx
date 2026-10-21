@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DeleteIcon, EditIcon } from "@/components/icons";
+import { DeleteIcon, EditIcon } from "@/app/components/icons";
 import {
   combineDateAndTime,
   dateFromIso,
@@ -9,7 +9,7 @@ import {
   isValidRange,
   timeFromIso,
   type Entry,
-} from "@/lib/entries";
+} from "@/app/lib/entries";
 
 type TaskListProps = {
   entries: Entry[];
@@ -22,7 +22,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
 
   if (entries.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-neutral-600">No tasks yet</p>
+      <p className="py-8 text-center text-sm text-neutral-600">No logs logged yet</p>
     );
   }
 
@@ -46,16 +46,10 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
           >
             <span className="order-2 flex flex-col font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
               <span className="flex items-center gap-1.5">
-                <span className="text-neutral-600" aria-hidden="true">
-                  ▶
-                </span>
-                {formatTime(entry.startDate)}
+                S-{formatTime(entry.startDate)}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-neutral-600" aria-hidden="true">
-                  ■
-                </span>
-                {formatTime(entry.endDate)}
+                E-{formatTime(entry.endDate)}
               </span>
             </span>
             <span className="order-1 min-w-0 sm:order-2">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { combineDateAndTime, isValidRange, newId, todayDateStr, type Entry } from "@/lib/entries";
+import { useState, useSyncExternalStore } from "react";
+import { combineDateAndTime, isValidRange, newId, todayDateStr, type Entry } from "@/app/lib/entries";
 
 type AddTaskFormProps = {
   onAdd: (entry: Entry) => void;
@@ -10,7 +10,12 @@ type AddTaskFormProps = {
 const fieldClass =
   "w-full border-0 border-b border-neutral-800 bg-transparent px-0 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
 
+function subscribeNoop() {
+  return () => {};
+}
+
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
+  const today = useSyncExternalStore(subscribeNoop, todayDateStr, () => "");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -19,12 +24,6 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const [endTime, setEndTime] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const today = todayDateStr();
-    setStartDate(today);
-    setEndDate(today);
-  }, []);
-
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmedTitle = title.trim();
@@ -32,8 +31,8 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
       setError("Enter a title.");
       return;
     }
-    const start = combineDateAndTime(startDate, startTime);
-    const end = combineDateAndTime(endDate, endTime);
+    const start = combineDateAndTime(startDate || today, startTime);
+    const end = combineDateAndTime(endDate || today, endTime);
     if (!start || !end) {
       setError("Choose a valid start and end date and time.");
       return;
@@ -83,7 +82,7 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
           </span>
           <input
             type="date"
-            value={startDate}
+            value={startDate || today}
             onChange={(e) => setStartDate(e.target.value)}
             className={`font-mono ${fieldClass}`}
           />
@@ -101,7 +100,7 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
           </span>
           <input
             type="date"
-            value={endDate}
+            value={endDate || today}
             onChange={(e) => setEndDate(e.target.value)}
             className={`font-mono ${fieldClass}`}
           />
