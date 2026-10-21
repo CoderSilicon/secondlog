@@ -27,7 +27,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
   }
 
   return (
-    <ul className="divide-y divide-neutral-900">
+    <ul className="max-h-[60vh] divide-y divide-neutral-900 overflow-y-auto scrollbar-none">
       {entries.map((entry) =>
         editingId === entry.id ? (
           <EditableRow
@@ -136,11 +136,7 @@ function EditableRow({
   }
 
   return (
-    <li className="my-3 rounded-lg border border-neutral-800 border-l-2 border-l-neutral-300 bg-neutral-900/60 p-4">
-      <span className="mb-3 block text-xs font-medium uppercase tracking-wide text-neutral-400">
-        Editing
-      </span>
-
+    <li className="bg-neutral-900/40 px-1 py-4">
       <div className="space-y-3">
         <div>
           <label className={labelClass} htmlFor={`title-${entry.id}`}>
@@ -216,14 +212,14 @@ function EditableRow({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-neutral-700 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-300 hover:border-neutral-500 hover:text-neutral-100"
+          className="rounded-md px-3 py-1.5 text-sm text-neutral-500 hover:text-neutral-200"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleSave}
-          className="rounded-md bg-neutral-100 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-900 hover:bg-white"
+          className="rounded-md bg-neutral-100 px-3 py-1.5 text-sm text-neutral-900 hover:bg-white"
         >
           Save
         </button>
