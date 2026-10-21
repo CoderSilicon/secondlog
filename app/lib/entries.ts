@@ -63,6 +63,46 @@ export function isValidRange(startIso: string, endIso: string): boolean {
   return new Date(endIso).getTime() >= new Date(startIso).getTime();
 }
 
+export function durationMs(entry: Entry): number {
+  const ms = new Date(entry.endDate).getTime() - new Date(entry.startDate).getTime();
+  return ms > 0 ? ms : 0;
+}
+
+export function formatDuration(ms: number): string {
+  if (ms <= 0) return "0m";
+  const totalMinutes = Math.round(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `${minutes}m`;
+  if (minutes === 0) return `${hours}h`;
+  return `${hours}h ${minutes}m`;
+}
+
+export function totalDuration(entries: Entry[]): number {
+  return entries.reduce((sum, entry) => sum + durationMs(entry), 0);
+}
+
+export function toCsv(entries: Entry[]): string {
+  const header = ["title", "description", "start", "end", "duration_minutes"];
+  const rows = entries.map((entry) => [
+    entry.title,
+    entry.description,
+    entry.startDate,
+    entry.endDate,
+    (durationMs(entry) / 60000).toFixed(2),
+  ]);
+  return [header, ...rows]
+    .map((row) => row.map(csvCell).join(","))
+    .join("\n");
+}
+
+function csvCell(value: string): string {
+  if (/[",\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
 export function loadEntries(): Entry[] {
   if (typeof window === "undefined") return [];
   try {

@@ -91,4 +91,5 @@ Activity mode: [live app and editor, explicit static fallback, focused alternati
      One bullet per revision, no dates. This is how plan adaptation gets recorded,
      and it replaces any separate log. -->
 
-- Next.js 16 refuses to prerender a `new Date()` call during render in a client component (`todayDateStr()` as the date field's initial state broke `next build`). The build discovered it via the production build's prerender error; fixed by defaulting the date inside a `useEffect` instead of during render.
+    - Next.js 16 refuses to prerender a `new Date()` call during render in a client component (`todayDateStr()` as the date field's initial state broke `next build`). The build discovered it via the production build's prerender error; fixed by defaulting the date inside a `useEffect` instead of during render.
+    - Added per-row duration, a running total of the tasks currently shown, and JSON/CSV export — post-slice value additions requested by the learner during the build. These sit inside the kernel (they only derive from the logged start/end times, no new data). No planning document contradicted the timeout; `prd.md` and `spec.md` updated to include them.
