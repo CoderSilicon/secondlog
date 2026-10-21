@@ -27,7 +27,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
   }
 
   return (
-    <ul className="max-h-[60vh] divide-y divide-neutral-900 overflow-y-auto scrollbar-none">
+    <ul className="max-h-[40vh] divide-y divide-neutral-900 overflow-y-auto scrollbar-thin pr-3">
       {entries.map((entry) =>
         editingId === entry.id ? (
           <EditableRow
