@@ -117,12 +117,14 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
 
       {error && <p className="text-xs text-red-400">{error}</p>}
 
-      <button
-        type="submit"
-        className="text-xs uppercase tracking-wide text-neutral-400 hover:text-neutral-100"
-      >
-        Add task
-      </button>
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          className="rounded-md bg-neutral-100 px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-neutral-900 hover:bg-white"
+        >
+          Log task
+        </button>
+      </div>
     </form>
   );
 }
