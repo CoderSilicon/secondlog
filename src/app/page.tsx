@@ -34,7 +34,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 py-12">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-12">
       <h1 className="text-lg font-semibold tracking-tight text-neutral-300">
         SecondLog
       </h1>
@@ -43,7 +43,13 @@ export default function Home() {
         <AddTaskForm onAdd={handleAdd} />
       </div>
 
-      <section className="mt-8">
+      <section className="mt-10">
+        <div className="hidden grid-cols-[6rem_1fr_auto_4rem] items-center gap-x-4 border-b border-neutral-800 pb-2 text-xs font-medium uppercase tracking-wide text-neutral-600 sm:grid">
+          <span>Time</span>
+          <span>Task</span>
+          <span className="text-right">Actions</span>
+          <span />
+        </div>
         <TaskList entries={entries} onUpdate={handleUpdate} onDelete={handleDelete} />
       </section>
     </main>

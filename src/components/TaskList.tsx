@@ -27,7 +27,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
   }
 
   return (
-    <ul>
+    <ul className="divide-y divide-neutral-900">
       {entries.map((entry) =>
         editingId === entry.id ? (
           <EditableRow
@@ -42,10 +42,15 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
         ) : (
           <li
             key={entry.id}
-            className="group grid grid-cols-[1fr_auto_3.5rem] items-baseline gap-x-4 py-3"
+            className="group grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[6rem_1fr_auto_4rem] sm:items-center"
           >
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium text-neutral-100">
+            <span className="order-2 font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
+              {formatTime(entry.startDate)}
+              <span className="text-neutral-600"> → </span>
+              {formatTime(entry.endDate)}
+            </span>
+            <span className="order-1 min-w-0 sm:order-2">
+              <span className="block truncate text-sm font-semibold text-neutral-50">
                 {entry.title}
               </span>
               {entry.description && (
@@ -54,10 +59,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
                 </span>
               )}
             </span>
-            <span className="font-mono text-xs tabular-nums text-neutral-500">
-              {formatTime(entry.startDate)} → {formatTime(entry.endDate)}
-            </span>
-            <span className="flex justify-end gap-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            <span className="order-3 col-span-2 flex justify-end gap-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 sm:col-span-1">
               <button
                 type="button"
                 onClick={() => setEditingId(entry.id)}
