@@ -7,6 +7,9 @@ type AddTaskFormProps = {
   onAdd: (entry: Entry) => void;
 };
 
+const fieldClass =
+  "w-full border-0 border-b border-neutral-800 bg-transparent px-0 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
+
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -62,62 +65,61 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Task title"
           autoFocus
-          className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
+          className={fieldClass}
         />
         <input
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Description (optional)"
-          className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
+          className={fieldClass}
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-3">
+          <span className="text-xs uppercase tracking-wide text-neutral-600">
             Start
-          </legend>
+          </span>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            className={`font-mono ${fieldClass}`}
           />
           <input
             type="time"
             step="1"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            className={`font-mono ${fieldClass}`}
           />
-        </fieldset>
-
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+        </div>
+        <div className="space-y-3">
+          <span className="text-xs uppercase tracking-wide text-neutral-600">
             End
-          </legend>
+          </span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            className={`font-mono ${fieldClass}`}
           />
           <input
             type="time"
             step="1"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
-            className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            className={`font-mono ${fieldClass}`}
           />
-        </fieldset>
+        </div>
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
 
       <button
         type="submit"
-        className="rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white"
+        className="text-xs uppercase tracking-wide text-neutral-400 hover:text-neutral-100"
       >
         Add task
       </button>

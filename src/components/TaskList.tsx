@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DeleteIcon, EditIcon } from "@/components/icons";
 import {
   combineDateAndTime,
   dateFromIso,
@@ -26,7 +27,7 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
   }
 
   return (
-    <ul className="divide-y divide-neutral-900">
+    <ul>
       {entries.map((entry) =>
         editingId === entry.id ? (
           <EditableRow
@@ -41,38 +42,38 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
         ) : (
           <li
             key={entry.id}
-            className="group flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3"
+            className="group grid grid-cols-[1fr_auto_3.5rem] items-baseline gap-x-4 py-3"
           >
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-neutral-100">
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium text-neutral-100">
                 {entry.title}
               </span>
               {entry.description && (
-                <span className="mt-0.5 block text-xs text-neutral-500">
+                <span className="mt-0.5 block truncate text-xs text-neutral-500">
                   {entry.description}
                 </span>
               )}
             </span>
-            <span className="flex items-center gap-3">
-              <span className="font-mono text-xs tabular-nums text-neutral-500">
-                {formatTime(entry.startDate)} → {formatTime(entry.endDate)}
-              </span>
-              <span className="flex gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <button
-                  type="button"
-                  onClick={() => setEditingId(entry.id)}
-                  className="text-xs text-neutral-400 hover:text-neutral-100"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(entry.id)}
-                  className="text-xs text-neutral-400 hover:text-red-400"
-                >
-                  Delete
-                </button>
-              </span>
+            <span className="font-mono text-xs tabular-nums text-neutral-500">
+              {formatTime(entry.startDate)} → {formatTime(entry.endDate)}
+            </span>
+            <span className="flex justify-end gap-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <button
+                type="button"
+                onClick={() => setEditingId(entry.id)}
+                aria-label="Edit task"
+                className="text-neutral-500 hover:text-neutral-100 focus:text-neutral-100 focus:outline-none"
+              >
+                <EditIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(entry.id)}
+                aria-label="Delete task"
+                className="text-neutral-500 hover:text-red-400 focus:text-red-400 focus:outline-none"
+              >
+                <DeleteIcon className="h-4 w-4" />
+              </button>
             </span>
           </li>
         ),
@@ -81,8 +82,8 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
   );
 }
 
-const rowInputClass =
-  "w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 focus:border-neutral-600 focus:outline-none";
+const fieldClass =
+  "w-full border-0 border-b border-neutral-800 bg-transparent px-0 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none";
 
 function EditableRow({
   entry,
@@ -127,76 +128,76 @@ function EditableRow({
   }
 
   return (
-    <li className="space-y-3 py-4">
+    <li className="space-y-3 border-b border-neutral-900 py-4">
       <input
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Task title"
         autoFocus
-        className={rowInputClass}
+        className={fieldClass}
       />
       <input
         type="text"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         placeholder="Description (optional)"
-        className={rowInputClass}
+        className={fieldClass}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+        <div className="space-y-2">
+          <span className="text-xs uppercase tracking-wide text-neutral-600">
             Start
-          </legend>
+          </span>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className={`font-mono ${rowInputClass}`}
+            className={`font-mono ${fieldClass}`}
           />
           <input
             type="time"
             step="1"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className={`font-mono ${rowInputClass}`}
+            className={`font-mono ${fieldClass}`}
           />
-        </fieldset>
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+        </div>
+        <div className="space-y-2">
+          <span className="text-xs uppercase tracking-wide text-neutral-600">
             End
-          </legend>
+          </span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className={`font-mono ${rowInputClass}`}
+            className={`font-mono ${fieldClass}`}
           />
           <input
             type="time"
             step="1"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
-            className={`font-mono ${rowInputClass}`}
+            className={`font-mono ${fieldClass}`}
           />
-        </fieldset>
+        </div>
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
 
-      <div className="flex gap-2">
+      <div className="flex gap-4 text-xs">
         <button
           type="button"
           onClick={handleSave}
-          className="rounded-md bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-white"
+          className="text-neutral-100 hover:underline"
         >
           Save
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1.5 text-xs text-neutral-400 hover:text-neutral-100"
+          className="text-neutral-500 hover:text-neutral-200"
         >
           Cancel
         </button>
