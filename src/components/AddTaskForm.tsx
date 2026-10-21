@@ -9,13 +9,16 @@ type AddTaskFormProps = {
 
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const [description, setDescription] = useState("");
-  const [date, setDate] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [endTime, setEndTime] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setDate(todayDateStr());
+    const today = todayDateStr();
+    setStartDate(today);
+    setEndDate(today);
   }, []);
 
   function handleSubmit(e: React.FormEvent) {
@@ -25,17 +28,17 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
       setError("Enter a description.");
       return;
     }
-    const startDate = combineDateAndTime(date, startTime);
-    const endDate = combineDateAndTime(date, endTime);
-    if (!startDate || !endDate) {
-      setError("Enter valid start and end times (HH:MM:SS).");
+    const start = combineDateAndTime(startDate, startTime);
+    const end = combineDateAndTime(endDate, endTime);
+    if (!start || !end) {
+      setError("Choose a valid start and end date and time.");
       return;
     }
-    if (!isValidRange(startDate, endDate)) {
-      setError("End time must be at or after the start time.");
+    if (!isValidRange(start, end)) {
+      setError("End must be at or after the start.");
       return;
     }
-    onAdd({ id: newId(), description: trimmed, startDate, endDate });
+    onAdd({ id: newId(), description: trimmed, startDate: start, endDate: end });
     setDescription("");
     setStartTime("");
     setEndTime("");
@@ -43,38 +46,52 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        <input
-          type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Task description"
-          autoFocus
-          className="min-w-40 flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
-        />
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
-        />
-        <input
-          type="text"
-          inputMode="numeric"
-          value={startTime}
-          onChange={(e) => setStartTime(e.target.value)}
-          placeholder="Start HH:MM:SS"
-          className="w-32 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
-        />
-        <input
-          type="text"
-          inputMode="numeric"
-          value={endTime}
-          onChange={(e) => setEndTime(e.target.value)}
-          placeholder="End HH:MM:SS"
-          className="w-32 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 font-mono text-sm text-neutral-300 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
-        />
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <input
+        type="text"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        placeholder="Task description"
+        autoFocus
+        className="w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-600 focus:outline-none"
+      />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          Start
+          <span className="flex gap-2">
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            />
+            <input
+              type="time"
+              step="1"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            />
+          </span>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          End
+          <span className="flex gap-2">
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            />
+            <input
+              type="time"
+              step="1"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 font-mono text-sm text-neutral-300 focus:border-neutral-600 focus:outline-none"
+            />
+          </span>
+        </label>
         <button
           type="submit"
           className="rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-white"

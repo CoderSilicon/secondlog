@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   combineDateAndTime,
+  dateFromIso,
   formatTime,
   isValidRange,
   timeFromIso,
@@ -84,8 +85,9 @@ function EditableRow({
   onCancel: () => void;
 }) {
   const [description, setDescription] = useState(entry.description);
-  const [date, setDate] = useState(entry.startDate.slice(0, 10));
+  const [startDate, setStartDate] = useState(dateFromIso(entry.startDate));
   const [startTime, setStartTime] = useState(timeFromIso(entry.startDate));
+  const [endDate, setEndDate] = useState(dateFromIso(entry.endDate));
   const [endTime, setEndTime] = useState(timeFromIso(entry.endDate));
   const [error, setError] = useState<string | null>(null);
 
@@ -95,49 +97,65 @@ function EditableRow({
       setError("Enter a description.");
       return;
     }
-    const startDate = combineDateAndTime(date, startTime);
-    const endDate = combineDateAndTime(date, endTime);
-    if (!startDate || !endDate) {
-      setError("Enter valid start and end times (HH:MM:SS).");
+    const start = combineDateAndTime(startDate, startTime);
+    const end = combineDateAndTime(endDate, endTime);
+    if (!start || !end) {
+      setError("Choose a valid start and end date and time.");
       return;
     }
-    if (!isValidRange(startDate, endDate)) {
-      setError("End time must be at or after the start time.");
+    if (!isValidRange(start, end)) {
+      setError("End must be at or after the start.");
       return;
     }
-    onSave({ ...entry, description: trimmed, startDate, endDate });
+    onSave({ ...entry, description: trimmed, startDate: start, endDate: end });
   }
 
   return (
     <li className="space-y-2 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          autoFocus
-          className={`min-w-40 flex-1 ${rowInputClass}`}
-        />
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className={`font-mono ${rowInputClass}`}
-        />
-        <input
-          type="text"
-          inputMode="numeric"
-          value={startTime}
-          onChange={(e) => setStartTime(e.target.value)}
-          className={`w-28 font-mono ${rowInputClass}`}
-        />
-        <input
-          type="text"
-          inputMode="numeric"
-          value={endTime}
-          onChange={(e) => setEndTime(e.target.value)}
-          className={`w-28 font-mono ${rowInputClass}`}
-        />
+      <input
+        type="text"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        autoFocus
+        className={`w-full ${rowInputClass}`}
+      />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          Start
+          <span className="flex gap-2">
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className={`font-mono ${rowInputClass}`}
+            />
+            <input
+              type="time"
+              step="1"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              className={`font-mono ${rowInputClass}`}
+            />
+          </span>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-neutral-500">
+          End
+          <span className="flex gap-2">
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className={`font-mono ${rowInputClass}`}
+            />
+            <input
+              type="time"
+              step="1"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              className={`font-mono ${rowInputClass}`}
+            />
+          </span>
+        </label>
         <button
           type="button"
           onClick={handleSave}

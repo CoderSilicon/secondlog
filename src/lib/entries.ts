@@ -22,7 +22,13 @@ export function todayDateStr(): string {
 }
 
 export function timeFromIso(iso: string): string {
-  return formatTime(iso);
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+export function dateFromIso(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function combineDateAndTime(dateStr: string, timeStr: string): string | null {

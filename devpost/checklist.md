@@ -58,6 +58,7 @@ Build mode: fast
      Complete the box below only after all agreed revisions are verified, committed,
      retried by the learner, and they explicitly confirm readiness. -->
 
+- [x] Start/end get their own date + time, entered with selectable native pickers (`type="date"`, `type="time" step="1"`) instead of typed `HH:MM:SS`; cross-midnight ranges now supported. Verified: `tsc` clean, `next build` passes, pickers present in served HTML, cross-midnight validation returns valid. Commit `Use date/time pickers for start and end`.
 - [ ] Final review complete — feedback resolved and learner confirms ready to ship
 
 ## Code Tour and App Map
