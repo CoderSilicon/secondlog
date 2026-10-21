@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import AccountMenu from "@/app/components/AccountMenu";
 import AddTaskForm from "@/app/components/AddTaskForm";
 import TaskList from "@/app/components/TaskList";
 import {
@@ -65,9 +66,12 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-12">
-      <h1 className="text-lg font-semibold tracking-tight text-neutral-300">
-        SecondLog
-      </h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold tracking-tight text-neutral-300">
+          SecondLog
+        </h1>
+        <AccountMenu />
+      </div>
 
       <div className="mt-8 rounded-lg border border-neutral-900 bg-neutral-950/50 p-5">
         <AddTaskForm onAdd={handleAdd} />
