@@ -27,3 +27,18 @@ export function DeleteIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8 2v7.5M4.75 6.5 8 9.75 11.25 6.5M3 13.5h10" />
+    </svg>
+  );
+}
