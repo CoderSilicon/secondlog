@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SecondLog — App Map</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: #0a0a0a;
+    color: #ededed;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.35rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1rem; margin: 2rem 0 0.5rem; color: #d4d4d4; }
+  p, li { font-size: 0.92rem; color: #c4c4c4; }
+  .sub { color: #737373; font-size: 0.85rem; margin: 0 0 1.5rem; }
+  a { color: #e5e5e5; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82em;
+    background: #171717;
+    border: 1px solid #262626;
+    border-radius: 4px;
+    padding: 0.05rem 0.35rem;
+  }
+  .diagram { margin: 0.5rem 0 0; }
+  svg { width: 100%; height: auto; }
+  .box { fill: #141414; stroke: #303030; stroke-width: 1; rx: 8; }
+  .box-accent { fill: #141414; stroke: #525252; stroke-width: 1; rx: 8; }
+  .dt { fill: #e5e5e5; font-size: 12px; font-family: ui-monospace, monospace; }
+  .dc { fill: #a3a3a3; font-size: 10px; }
+  .arrow { stroke: #404040; stroke-width: 1.2; fill: none; marker-end: url(#m); }
+  details {
+    border: 1px solid #262626;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    margin: 0.5rem 0;
+    background: #101010;
+  }
+  summary { cursor: pointer; color: #e5e5e5; font-size: 0.9rem; }
+  .route { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+  .route li { border-bottom: 1px solid #1c1c1c; padding: 0.5rem 0; }
+  .route li:last-child { border-bottom: 0; }
+  .stop { font-family: ui-monospace, monospace; color: #e5e5e5; font-size: 0.82rem; }
+  ul.plain { padding-left: 1.1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SecondLog — App Map</h1>
+  <p class="sub">
+    A minimal dashboard to record any task with its exact start and end time.
+    Next.js App Router + TypeScript + Tailwind, data in <code>localStorage</code>, no backend.
+  </p>
+
+  <h2>What it is, in a few pieces</h2>
+  <ul class="plain">
+    <li><strong>Add task form</strong> — title, description, and start/end date + time pickers.</li>
+    <li><strong>Task list</strong> — newest first, each row editable (pencil) or deletable (trash); a thin scrollbar when long.</li>
+    <li><strong>Store</strong> — entries are read from and written to <code>localStorage</code>; the page subscribes with <code>useSyncExternalStore</code>.</li>
+    <li><strong>Export menu</strong> — one button beside the title that downloads JSON or CSV.</li>
+  </ul>
+
+  <h2>One action, end to end</h2>
+  <p style="margin-top:0.25rem">Adding a task and seeing it persist across a refresh:</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 150" role="img" aria-label="Flow: form submit to store to list, with localStorage">
+      <defs>
+        <marker id="m" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#404040" />
+        </marker>
+      </defs>
+      <rect class="box" x="10" y="50" width="150" height="50" />
+      <text class="dt" x="24" y="72">AddTaskForm</text>
+      <text class="dc" x="24" y="88">handleSubmit</text>
+
+      <rect class="box-accent" x="255" y="50" width="170" height="50" />
+      <text class="dt" x="269" y="72">page.tsx</text>
+      <text class="dc" x="269" y="88">handleAdd / setEntries</text>
+
+      <rect class="box" x="500" y="50" width="150" height="50" />
+      <text class="dt" x="514" y="72">localStorage</text>
+      <text class="dc" x="514" y="88">secondlog.entries</text>
+
+      <path class="arrow" d="M160,75 L250,75" />
+      <path class="arrow" d="M425,75 L495,75" />
+
+      <rect class="box" x="255" y="8" width="170" height="30" />
+      <text class="dt" x="269" y="27">TaskList (row)</text>
+      <path class="arrow" d="M340,45 L340,50" />
+    </svg>
+  </div>
+
+  <h2>A reference route</h2>
+  <p style="margin-top:0.25rem">Not toured interactively — a route you can follow with the code open.</p>
+  <ul class="route">
+    <li>
+      <span class="stop">app/components/AddTaskForm.tsx → handleSubmit</span><br />
+      Turns the typed fields into an entry and calls <code>onAdd</code>.
+    </li>
+    <li>
+      <span class="stop">app/page.tsx → handleAdd, setEntries, getSnapshot</span><br />
+      Writes the new array to storage and notifies subscribers. <code>getSnapshot</code> caches by the raw stored string so React sees a stable value when nothing changed.
+    </li>
+    <li>
+      <span class="stop">app/lib/entries.ts → loadEntries / saveEntries</span><br />
+      The only place that touches <code>localStorage</code> under the <code>secondlog.entries</code> key.
+    </li>
+    <li>
+      <span class="stop">app/components/TaskList.tsx → row render / EditableRow</span><br />
+      Shows the entry (newest first) and switches a row into edit fields.
+    </li>
+  </ul>
+
+  <h2>To change this, start here</h2>
+  <details>
+    <summary>Change what a row looks like</summary>
+    <p><code>app/components/TaskList.tsx</code>, the read-only <code>&lt;li&gt;</code> render and the shared row grid classes.</p>
+  </details>
+  <details>
+    <summary>Change how times are shown</summary>
+    <p><code>app/lib/entries.ts</code>, <code>formatTime</code> (and <code>dateFromIso</code>/<code>timeFromIso</code> for the edit fields).</p>
+  </details>
+  <details>
+    <summary>Add a field to an entry</summary>
+    <p>Add it to the <code>Entry</code> type and <code>toCsv</code> in <code>app/lib/entries.ts</code>, then to the form (<code>AddTaskForm.tsx</code>) and the edit row (<code>TaskList.tsx</code>). Old saved entries stay valid because missing fields simply read as <code>undefined</code>.</p>
+  </details>
+  <details>
+    <summary>Change the validation rules</summary>
+    <p><code>app/lib/entries.ts → isValidRange</code>, plus the <code>combineDateAndTime</code> parsing. Both are pure functions you can test on their own.</p>
+  </details>
+
+  <h2>A practice to reuse</h2>
+  <p>
+    During this build the app froze with <em>“The result of getSnapshot should be cached to avoid an infinite loop.”</em>
+    The fix came from turning the symptom into an <strong>invariant you can test</strong>: <code>getSnapshot</code> must return the
+    same reference when storage is unchanged, and a new one only when it changed. That was checked with a small Node script
+    simulating the store (<code>app/page.tsx</code>, <code>getSnapshot</code>/<code>cachedRaw</code>).
+  </p>
+  <p>
+    The same move paid off twice more: <code>toCsv</code> was verified against fields containing commas, quotes, and newlines,
+    and <code>isValidRange</code>/<code>combineDateAndTime</code> against cross-midnight ranges. On another project, when a
+    UI symptom is hard to read, define the underlying rule as a pure function and prove it outside the UI before touching the view.
+  </p>
+
+  <h2>Run it again</h2>
+  <p>
+    In the project folder: <code>npm run dev</code>, then open <code>http://localhost:3000</code>.
+    This map is a snapshot of commit <code>29673b7</code> and can drift as the code changes.
+  </p>
+</main>
+</body>
+</html>

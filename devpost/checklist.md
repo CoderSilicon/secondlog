@@ -48,8 +48,8 @@ Build mode: fast
      At each planned checkpoint, the learner tries the app and gives feedback.
      Check a box only after the learner reports back and issues are resolved. -->
 
-- [ ] Early usable behavior explored — after slice 2 (core loop closes: start, stop, entry visible)
-- [ ] Final kick-the-tires exploration and feedback completed
+- [x] Early usable behavior explored — after slice 2 (core loop closes: start, stop, entry visible)
+- [x] Final kick-the-tires exploration and feedback completed
 
 ## Final Review
 
@@ -59,7 +59,9 @@ Build mode: fast
      retried by the learner, and they explicitly confirm readiness. -->
 
 - [x] Start/end get their own date + time, entered with selectable native pickers (`type="date"`, `type="time" step="1"`) instead of typed `HH:MM:SS`; cross-midnight ranges now supported. Verified: `tsc` clean, `next build` passes, pickers present in served HTML, cross-midnight validation returns valid. Commit `Use date/time pickers for start and end`.
-- [ ] Final review complete — feedback resolved and learner confirms ready to ship
+- [x] Distinguish the editing row from read-only rows without over-styling; make the task list scrollable with a thin, distinct scrollbar rather than a hidden or heavy one. Verified: `tsc`/`lint`/`build` clean, `scrollbar-thin` utility emitted, dev server renders. Commits `Make edit-row UI distinct...`, `Subtle edit-row styling...`, `Show thin distinct scrollbar...`.
+- [x] Add per-row duration, running total, and JSON/CSV export, then rework per feedback (remove duration/total that cluttered the layout; replace two export links with one Export menu placed beside the title, away from the list header). Verified: `tsc`/`lint`/`build` clean, helper logic tested (duration/total/CSV quoting), dev server renders with no hydration/snapshot errors. Commits `Add per-row duration...`, `Remove per-row duration and running total...`, `Replace export links with a single Export menu beside the title`.
+- [x] Final review complete — feedback resolved and learner confirms ready to ship
 
 ## Code Tour and App Map
 
@@ -70,15 +72,16 @@ Build mode: fast
      Keep personal reflection in the ignored profile, not this public record.
      Honor completed older code tours/maps; don't reopen them for new fields. -->
 
-- [ ] Learning activity complete — guided route, focused alternative, prior practice connected, or brief recap
-- [ ] Optional edit and transfer reflection addressed — offered/declined/already covered/not applicable as appropriate
-- [ ] `devpost/app-map.html` generated from finished code, checked, and shown, including a project-grounded practice to reuse
+- [x] Learning activity complete — guided route, focused alternative, prior practice connected, or brief recap
+- [x] Optional edit and transfer reflection addressed — offered/declined/already covered/not applicable as appropriate
+- [x] `devpost/app-map.html` generated from finished code, checked, and shown, including a project-grounded practice to reuse
 
-Activity and evidence: [what actually happened; real document/test/code references; unfinished work if interrupted]
-Route and stops: [actual paths and symbols; guided stops completed, or reference-only route]
-Edit outcome: [tried/kept/reverted/declined/not applicable; verification if changed]
-Reflection: [offered/answered/declined/already covered — personal answer belongs only in the ignored profile]
-Activity mode: [live app and editor, explicit static fallback, focused alternative, prior practice, or recap]
+Activity and evidence: Focused alternative (learner is an experienced plan-first dev, so a redundant guided tour was skipped). Anchored on the real `useSyncExternalStore` snapshot-loop bug (`The result of getSnapshot should be cached to avoid an infinite loop` in `app/page.tsx`) — the fix and its Node-script check of the snapshot invariant (stable reference when unchanged, new reference only on change). Connected it to two more verification moments in this build: `toCsv` escaping checked against commas/quotes/newlines, and `isValidRange`/`combineDateAndTime` checked against cross-midnight ranges (`app/lib/entries.ts`).
+Route and stops: Reference route recorded non-interactively — `AddTaskForm.tsx → handleSubmit` → `page.tsx → handleAdd/getSnapshot` → `lib/entries.ts → loadEntries/saveEntries` → `TaskList.tsx` row render / `EditableRow`. All paths and symbols verified present in source.
+Edit outcome: Not applicable — no hands-on edit performed (focused alternative; learner already exercised these paths while testing the app).
+Reflection: Offered — optional transfer question ("what would you do differently next time you start with an agent?"); learner did not write an answer this session.
+Activity mode: Focused alternative, with an evidence-based recap and the app map.
+Map: `devpost/app-map.html`, generated from post-revision code at commit `29673b7`, all referenced paths/symbols verified against source.
 
 ## Revisions
 
