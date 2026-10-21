@@ -44,10 +44,22 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
             key={entry.id}
             className="group grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[6rem_1fr_auto_4rem] sm:items-center"
           >
-            <span className="order-2 font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
-              {formatTime(entry.startDate)}
-              <span className="text-neutral-600"> → </span>
-              {formatTime(entry.endDate)}
+            <span className="order-2 flex items-center gap-2 font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
+              <span className="flex items-center gap-1">
+                <span className="text-neutral-600" aria-hidden="true">
+                  ▶
+                </span>
+                {formatTime(entry.startDate)}
+              </span>
+              <span className="text-neutral-700" aria-hidden="true">
+                ─
+              </span>
+              <span className="flex items-center gap-1">
+                {formatTime(entry.endDate)}
+                <span className="text-neutral-600" aria-hidden="true">
+                  ■
+                </span>
+              </span>
             </span>
             <span className="order-1 min-w-0 sm:order-2">
               <span className="block truncate text-sm font-semibold text-neutral-50">
