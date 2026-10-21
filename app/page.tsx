@@ -3,11 +3,17 @@
 import { useCallback, useSyncExternalStore } from "react";
 import AddTaskForm from "@/app/components/AddTaskForm";
 import TaskList from "@/app/components/TaskList";
-import { loadEntries, saveEntries, type Entry } from "@/app/lib/entries";
+import {
+  loadEntries,
+  loadEntriesRaw,
+  saveEntries,
+  type Entry,
+} from "@/app/lib/entries";
 
 const EMPTY: Entry[] = [];
 
 let listeners: Array<() => void> = [];
+let cachedRaw: string | null = null;
 let cachedSnapshot: Entry[] = EMPTY;
 
 function subscribe(callback: () => void) {
@@ -18,12 +24,10 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot(): Entry[] {
-  const next = loadEntries();
-  if (
-    next.length !== cachedSnapshot.length ||
-    next.some((entry, i) => entry !== cachedSnapshot[i])
-  ) {
-    cachedSnapshot = next;
+  const raw = loadEntriesRaw();
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedSnapshot = raw ? loadEntries() : EMPTY;
   }
   return cachedSnapshot;
 }

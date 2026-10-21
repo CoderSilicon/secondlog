@@ -75,6 +75,15 @@ export function loadEntries(): Entry[] {
   }
 }
 
+export function loadEntriesRaw(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function saveEntries(entries: Entry[]): void {
   if (typeof window === "undefined") return;
   try {
