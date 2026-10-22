@@ -6,8 +6,9 @@ SecondLog is a single-screen task dashboard. You add a task with its start and e
 
 ## What it does
 
+- **Quick capture in the title field** — type one line like `wrote spec 9:15-10:40` or `email Sam yesterday 14:00-14:20` and the date/time fields are filled from it. Add a description in `${...}`, e.g. `wrote spec ${drafted the API section} 9:15-10:40`. Add `today`, `yesterday`, or a `YYYY-MM-DD` date; ranges crossing midnight roll over to the next day. Without a time range, the title, description, and date/time fields behave exactly as before.
 - **Log a task** — a title, an optional description, and a start and end date + time, precise to the second.
-- **Read the list** — every entry on one page, newest first, times shown in tabular monospace.
+- **Read the list** — every entry on one page, newest first, with dates and 12-hour times (AM/PM) in tabular monospace.
 - **Fix mistakes** — edit any row inline (or cancel), delete a row.
 - **Keep it** — entries persist in the browser's `localStorage` and survive a refresh.
 - **Take it out** — export everything as JSON or CSV from the Export menu.
@@ -38,8 +39,9 @@ npm run lint    # eslint
 The whole app is one client-rendered page. The interesting logic lives in `app/lib/entries.ts`:
 
 - `combineDateAndTime(dateStr, timeStr)` turns a `YYYY-MM-DD` date plus an `HH:MM:SS` time into an ISO timestamp, and rejects values that don't round-trip (e.g. `2026-02-30`).
+- `parseQuickEntry(input)` pulls a title, an optional `${...}` description, an optional relative or ISO date, and a clock range (`9:15-10:40`, `9am-9:15am`, `14:00 to 14:20`) out of one line, returning a validated start/end pair. The add form runs it only when the title contains a clock range; otherwise `parseTitleShortcut` just lifts `${...}` into the description.
 - `isValidRange(startIso, endIso)` enforces that an entry can't end before it starts — crossing midnight is fine, since the end has its own date.
-- `formatTime(iso)` / `dateFromIso(iso)` format a stored ISO string back for display and for the edit form.
+- `formatTime12(iso)` / `formatDateShort(iso)` render the start and end in the list; `dateFromIso(iso)` and `timeFromIso(iso)` feed the edit form.
 - `toCsv(entries)` renders the list as CSV, quoting any cell that contains a comma, quote, or newline.
 
 Entries are stored as `{ id, title, description, startDate, endDate }` under the single `localStorage` key `secondlog.entries`. `page.tsx` holds them in React state and writes the full array back to storage on every add, edit, and delete; a read failure is treated as an empty list rather than an error. Nothing is sent anywhere — there is no backend.
@@ -65,7 +67,7 @@ app/
 ├── globals.css             # Tailwind base styles
 ├── lib/entries.ts          # Entry type, validation, formatting, CSV, storage helpers
 └── components/
-    ├── AddTaskForm.tsx     # Title, description, start/end date + time, "Log task"
+    ├── AddTaskForm.tsx     # Title (one-line syntax), description, start/end, "Log task"
     ├── TaskList.tsx        # Rows, inline edit, delete, empty state
     ├── ExportMenu.tsx      # JSON / CSV export
     └── icons.tsx           # Inline SVG icons

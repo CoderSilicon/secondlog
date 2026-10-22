@@ -17,6 +17,19 @@ export function formatTime(iso: string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+export function formatTime12(iso: string): string {
+  const d = new Date(iso);
+  const hours = d.getHours();
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours % 12 || 12;
+  return `${hour12}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${suffix}`;
+}
+
+export function formatDateShort(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+}
+
 export function todayDateStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -61,6 +74,147 @@ export function combineDateAndTime(dateStr: string, timeStr: string): string | n
 
 export function isValidRange(startIso: string, endIso: string): boolean {
   return new Date(endIso).getTime() >= new Date(startIso).getTime();
+}
+
+export type QuickEntry = {
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+};
+
+export type QuickParseResult =
+  | { ok: true; entry: QuickEntry; dateLabel: string }
+  | { ok: false; error: string };
+
+const CLOCK_TOKEN = String.raw`(?:\d{1,2}(?::\d{2}){1,2}(?:\s*[ap]m)?|\d{1,2}\s*[ap]m)`;
+const RANGE_RE = new RegExp(
+  `(${CLOCK_TOKEN})\\s*(?:-|–|—|\\bto\\b)\\s*(${CLOCK_TOKEN})`,
+  "i",
+);
+const DATE_RE = /\b(today|yesterday|\d{4}-\d{2}-\d{2})\b/i;
+const PLACEHOLDER_RE = /\$\{([^}]*)\}/g;
+
+function parseClockToken(raw: string): number | null {
+  const match = /^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*([ap]m)?$/i.exec(raw.trim());
+  if (!match) return null;
+  let hour = Number(match[1]);
+  const minute = Number(match[2] ?? "0");
+  const second = Number(match[3] ?? "0");
+  const marker = match[4]?.toLowerCase();
+  if (marker) {
+    if (hour < 1 || hour > 12) return null;
+    if (marker === "am") hour = hour === 12 ? 0 : hour;
+    else hour = hour === 12 ? 12 : hour + 12;
+  }
+  if (hour > 23 || minute > 59 || second > 59) return null;
+  return hour * 3600 + minute * 60 + second;
+}
+
+type DayParts = { year: number; month: number; day: number };
+
+function resolveDay(token: string | undefined, now: Date): DayParts | null {
+  if (!token || /^today$/i.test(token)) {
+    return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+  }
+  if (/^yesterday$/i.test(token)) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(token);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const d = new Date(year, month - 1, day);
+  if (
+    d.getFullYear() !== year ||
+    d.getMonth() !== month - 1 ||
+    d.getDate() !== day
+  ) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+export function parseTitleShortcut(input: string): { title: string; description: string } {
+  const descriptionParts: string[] = [];
+  const title = input
+    .replace(PLACEHOLDER_RE, (_match, inner: string) => {
+      const text = inner.trim();
+      if (text) descriptionParts.push(text);
+      return " ";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+  return { title, description: descriptionParts.join(" ") };
+}
+
+export function hasClockRange(input: string): boolean {
+  return RANGE_RE.test(input.replace(PLACEHOLDER_RE, " "));
+}
+
+export function parseQuickEntry(input: string, now: Date = new Date()): QuickParseResult {
+  const trimmed = input.trim();
+  if (!trimmed) return { ok: false, error: "Type a task and a time range." };
+
+  const descriptionParts: string[] = [];
+  const body = trimmed.replace(PLACEHOLDER_RE, (_match, inner: string) => {
+    const text = inner.trim();
+    if (text) descriptionParts.push(text);
+    return " ";
+  });
+  const description = descriptionParts.join(" ");
+
+  const range = RANGE_RE.exec(body);
+  if (!range) {
+    return { ok: false, error: "Add a time range, e.g. 9:15-10:40." };
+  }
+  const startSeconds = parseClockToken(range[1]);
+  const endSeconds = parseClockToken(range[2]);
+  if (startSeconds === null || endSeconds === null) {
+    return { ok: false, error: "That time range does not look valid." };
+  }
+
+  const dateMatch = DATE_RE.exec(body);
+  const day = resolveDay(dateMatch?.[1], now);
+  if (!day) return { ok: false, error: "That date is not valid." };
+
+  const title = body.replace(RANGE_RE, " ").replace(DATE_RE, " ").replace(/\s+/g, " ").trim();
+  if (!title) {
+    return { ok: false, error: "Add a title before the time range." };
+  }
+
+  const start = new Date(
+    day.year,
+    day.month - 1,
+    day.day,
+    Math.floor(startSeconds / 3600),
+    Math.floor((startSeconds % 3600) / 60),
+    startSeconds % 60,
+  );
+  const end = new Date(
+    day.year,
+    day.month - 1,
+    day.day,
+    Math.floor(endSeconds / 3600),
+    Math.floor((endSeconds % 3600) / 60),
+    endSeconds % 60,
+  );
+  if (end.getTime() < start.getTime()) {
+    end.setDate(end.getDate() + 1);
+  }
+
+  return {
+    ok: true,
+    entry: {
+      title,
+      description,
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+    },
+    dateLabel: dateMatch ? dateMatch[1].toLowerCase() : "today",
+  };
 }
 
 export function durationMs(entry: Entry): number {

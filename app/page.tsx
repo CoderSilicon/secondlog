@@ -78,7 +78,7 @@ export default function Home() {
       </div>
 
       <section className="mt-10">
-        <div className="hidden grid-cols-[6rem_1fr_auto_4rem] items-center gap-x-4 border-b border-neutral-800 pb-2 text-xs font-medium uppercase tracking-wide text-neutral-600 sm:grid">
+        <div className="hidden grid-cols-[10.5rem_1fr_auto_4rem] items-center gap-x-4 border-b border-neutral-800 pb-2 text-xs font-medium uppercase tracking-wide text-neutral-600 sm:grid">
           <span>Time</span>
           <span>Task</span>
           <span className="text-right">Actions</span>

@@ -5,7 +5,8 @@ import { DeleteIcon, EditIcon } from "@/app/components/icons";
 import {
   combineDateAndTime,
   dateFromIso,
-  formatTime,
+  formatDateShort,
+  formatTime12,
   isValidRange,
   timeFromIso,
   type Entry,
@@ -42,14 +43,14 @@ export default function TaskList({ entries, onUpdate, onDelete }: TaskListProps)
         ) : (
           <li
             key={entry.id}
-            className="group grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[6rem_1fr_auto_4rem] sm:items-center"
+            className="group grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[10.5rem_1fr_auto_4rem] sm:items-center"
           >
-            <span className="order-2 flex flex-col font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
-              <span className="flex items-center gap-1.5">
-                S-{formatTime(entry.startDate)}
+            <span className="order-2 flex flex-col whitespace-nowrap font-mono text-xs font-medium tabular-nums text-neutral-400 sm:order-1 sm:text-sm">
+              <span>
+                S-{formatDateShort(entry.startDate)} {formatTime12(entry.startDate)}
               </span>
-              <span className="flex items-center gap-1.5">
-                E-{formatTime(entry.endDate)}
+              <span>
+                E-{formatDateShort(entry.endDate)} {formatTime12(entry.endDate)}
               </span>
             </span>
             <span className="order-1 min-w-0 sm:order-2">

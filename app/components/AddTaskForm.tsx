@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { combineDateAndTime, isValidRange, newId, todayDateStr, type Entry } from "@/app/lib/entries";
+import { useRef, useState, useSyncExternalStore } from "react";
+import {
+  combineDateAndTime,
+  hasClockRange,
+  isValidRange,
+  newId,
+  parseQuickEntry,
+  parseTitleShortcut,
+  todayDateStr,
+  type Entry,
+} from "@/app/lib/entries";
 
 type AddTaskFormProps = {
   onAdd: (entry: Entry) => void;
@@ -12,8 +21,23 @@ const fieldClass =
 
 const subscribeNoop = () => () => {};
 
+const SHORTCUT_RE = /(\$\{[^}]*\}?)/g;
+
+function highlightShortcut(value: string) {
+  return value.split(SHORTCUT_RE).map((part, index) =>
+    part.startsWith("${") ? (
+      <span key={index} className="rounded-[3px] bg-neutral-800 text-neutral-200">
+        {part}
+      </span>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
 export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const today = useSyncExternalStore(subscribeNoop, todayDateStr, () => "");
+  const highlightRef = useRef<HTMLDivElement>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -22,10 +46,42 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
   const [endTime, setEndTime] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  function resetForm() {
+    setTitle("");
+    setDescription("");
+    setStartTime("");
+    setEndTime("");
+    setError(null);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
+    const rawTitle = title.trim();
+    if (!rawTitle) {
+      setError("Enter a title.");
+      return;
+    }
+
+    if (hasClockRange(rawTitle)) {
+      const quick = parseQuickEntry(rawTitle);
+      if (!quick.ok) {
+        setError(quick.error);
+        return;
+      }
+      onAdd({
+        id: newId(),
+        title: quick.entry.title,
+        description: description.trim() || quick.entry.description,
+        startDate: quick.entry.startDate,
+        endDate: quick.entry.endDate,
+      });
+      resetForm();
+      return;
+    }
+
+    const { title: cleanedTitle, description: shortcutDescription } =
+      parseTitleShortcut(rawTitle);
+    if (!cleanedTitle) {
       setError("Enter a title.");
       return;
     }
@@ -41,29 +97,39 @@ export default function AddTaskForm({ onAdd }: AddTaskFormProps) {
     }
     onAdd({
       id: newId(),
-      title: trimmedTitle,
-      description: description.trim(),
+      title: cleanedTitle,
+      description: description.trim() || shortcutDescription,
       startDate: start,
       endDate: end,
     });
-    setTitle("");
-    setDescription("");
-    setStartTime("");
-    setEndTime("");
-    setError(null);
+    resetForm();
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-3">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Task title"
-          autoFocus
-          className={fieldClass}
-        />
+        <div className="relative">
+          <div
+            ref={highlightRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre py-2 text-sm text-neutral-100"
+          >
+            {highlightShortcut(title)}
+          </div>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            onScroll={(e) => {
+              if (highlightRef.current) {
+                highlightRef.current.scrollLeft = e.currentTarget.scrollLeft;
+              }
+            }}
+            placeholder="Task title"
+            style={{ color: "transparent" }}
+            className={`${fieldClass} relative caret-neutral-100`}
+          />
+        </div>
         <input
           type="text"
           value={description}
