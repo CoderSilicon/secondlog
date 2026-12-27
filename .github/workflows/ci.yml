@@ -3,16 +3,13 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 jobs:
   build-and-test:
-    name: Build and test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    name: Build, test, and publish Windows exe
+    runs-on: windows-latest
 
     steps:
       - uses: actions/checkout@v4
@@ -29,3 +26,42 @@ jobs:
 
       - name: Test
         run: dotnet test SecondLog.slnx --configuration Release --no-build
+
+      - name: Publish self-contained Windows exe
+        run: >
+          dotnet publish SecondLog.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output publish/win-x64
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: secondlog-win-x64
+          path: publish/win-x64/
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub release
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: secondlog-win-x64
+          path: release-assets
+
+      - name: Zip the app
+        shell: pwsh
+        run: Compress-Archive -Path release-assets/* -DestinationPath secondlog-win-x64.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: secondlog-win-x64.zip
+          generate_release_notes: true
