@@ -23,7 +23,7 @@ Please give a reasonable window to publish a fix before disclosing publicly.
 
 ## The Intro
 
-SecondLog is a *local-only, single-page app*. There is *no backend, no database, no accounts, no analytics, and no third-party scripts*. Your task log never *leaves the browser:* it is stored in `localStorage` under the key `secondlog.entries`, and the page makes no network requests while you use it.
+SecondLog is a *local-only native desktop app*. There is *no backend, no database, no accounts, no cloud, no sync, no analytics, and no third-party code at runtime*. Your activity log never *leaves your machine:* it is stored as JSON at `%LOCALAPPDATA%\SecondLog\entries.json`, the app makes no network requests while you use it, and it doesn't even run a local server — there is no port, no socket, and no web page involved at all.
 
 The full architecture is in [`./ARCHITECTURE.md`](/ARCHITECTURE.md).
 
@@ -31,48 +31,28 @@ The full architecture is in [`./ARCHITECTURE.md`](/ARCHITECTURE.md).
 
 | Guarantee | How it is enforced | How to check it yourself |
 | --- | --- | --- |
-| No network traffic at runtime | The app code contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon`, or external `<script>`; fonts are self-hosted at build time | Open DevTools → Network, use the app: every request is to `127.0.0.1:3000` |
-| No third-party origins allowed | `Content-Security-Policy: default-src 'self'; connect-src 'self'` | `curl -I http://127.0.0.1:3000` |
-| Reachable only from this machine | The server binds to the loopback address, not `0.0.0.0` | `ss -ltn \| grep 3000` shows `127.0.0.1:3000` |
-| Your entries are never sent to the server | The server prerenders one static page; entries live in `localStorage` and are read back by the browser | Search the app source: `localStorage` is the only persistence call |
-| No accounts, cookies, or tracking | No auth, no cookies set, no analytics, no service worker, no beacons | DevTools → Application → Cookies is empty |
-| The page cannot be framed | `frame-ancestors 'none'` and `X-Frame-Options: DENY` | `curl -I http://127.0.0.1:3000` |
-| Browser APIs are restricted | `Permissions-Policy` disables camera, microphone, geolocation, payment, and USB | `curl -I http://127.0.0.1:3000` |
-
-## Response headers
-
-`next.config.ts` sets these on every response:
-
-| Header | Value | Effect |
-| --- | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'` and friends | Only this origin may serve scripts, styles, fonts, and connections |
-| `X-Content-Type-Options` | `nosniff` | The browser does not guess content types |
-| `X-Frame-Options` | `DENY` | No framing (clickjacking) |
-| `Referrer-Policy` | `no-referrer` | No referrer leaks, even to same-origin pages |
-| `X-DNS-Prefetch-Control` | `off` | No speculative DNS lookups |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | Powerful browser features are off |
-| `Cross-Origin-Opener-Policy` | `same-origin` | The window cannot be given to a cross-origin opener |
-| `Cross-Origin-Resource-Policy` | `same-origin` | Assets are not readable cross-origin |
-
-In development the policy adds `'unsafe-eval'` and `ws:`/`wss:` to `connect-src` so React's debugging and hot reload keep working. Production keeps neither.
+| No network traffic at runtime | The app code contains no `HttpClient`, `WebRequest`, `Socket`, `WebSocket`, or any other network API | Search `*.cs` for `HttpClient\|WebRequest\|Socket` — zero matches |
+| No server, not even localhost | The process binds no port and opens no listening socket — there is no endpoint to reach | `netstat -ano \| findstr <pid>` shows no listening entries for the app |
+| No web view | The UI is native Avalonia controls; no browser engine, HTML, or JavaScript is involved | The `.csproj` references only `Avalonia.*` and `CommunityToolkit.Mvvm` |
+| No third-party code at runtime | Only framework assemblies ship; NuGet is build-time only | Inspect `bin/` output and the `.csproj` package list |
+| Your entries never leave the machine | The only persistence call is a file write under `%LOCALAPPDATA%\SecondLog\` | Watch `entries.json` — it is the single file the app touches |
+| No accounts, cookies, or tracking | No auth, no telemetry, no analytics, no embedded content | The process opens no sockets and sets no cookies |
+| Exports go only where you choose | JSON/CSV export uses the native save-file dialog; nothing is uploaded | Use Export → JSON/CSV and pick a destination |
 
 ## What this does *not* protect against
 
-Be precise about this — the guarantee is "your data does not leave your browser", not "your data is protected".
+Be precise about this — the guarantee is "your data does not leave your machine", not "your data is protected".
 
-- **Other code in your browser.** `localStorage` is not encrypted, and any script running on the same origin can read it. A malicious extension, or another application served from `http://127.0.0.1:3000`, can read every entry.
-- **Port squatting.** Any local process can bind port 3000 before the app starts and serve a page on the same origin, which would share the same `localStorage`. Binding to loopback prevents remote access; it does not prevent another local user.
-- **Physical or account access to the machine.** Anyone who can open the browser profile can read the log. "Clear site data" wipes it permanently — export first.
-- **Supply chain.** `npm install` runs third-party code at build time. Dependencies are pinned in `package-lock.json`; review it before running.
-- **The build tool's telemetry.** The Next.js CLI can send anonymous usage data. That is the toolchain, not the app, and it can be turned off with `npx next telemetry disable`.
-- **Injection via `unsafe-inline`.** The policy allows inline scripts and styles because the app is statically rendered, so per-request nonces are not available. React escapes all rendered values and the app contains no `dangerouslySetInnerHTML`, so there is no injection sink today. Tightening this means switching to nonce-based CSP via `proxy.ts`, or the experimental SRI support — both are changes to how the page is served, not to the app's logic.
+- **Other processes on your machine.** `entries.json` is not encrypted, and any process running as your user can read it. Malware or another user session with access to your profile can read every entry.
+- **Physical or account access.** Anyone who can log in as you can open the file. There is no lock or passphrase — export and delete the file if you need it gone.
+- **Supply chain.** `dotnet restore` downloads NuGet packages at build time. Versions are pinned in `SecondLog.csproj`; review them before building, and prefer `--source`-pinned feeds for sensitive builds.
+- **The Avalonia framework itself.** Rendering and input are delegated to the framework and the OS; a vulnerability there is out of scope for this app's own code, which contains no parsing of untrusted remote input.
 
 ## Verifying it yourself
 
 ```bash
-npm run dev
-curl -I http://127.0.0.1:3000          # security headers
-ss -ltn | grep 3000                    # bound to 127.0.0.1, not 0.0.0.0
+dotnet build
+dotnet run
 ```
 
-Then in the browser: open DevTools → Network, add and edit a task, and confirm that every request is to `127.0.0.1:3000` and nothing leaves the machine. Use DevTools → Application → Local Storage to see the raw `secondlog.entries` array.
+Then watch the process: it should never open a network connection or listening port (check with `netstat -ano | findstr <pid>` or Resource Monitor → Network). Confirm `%LOCALAPPDATA%\SecondLog\entries.json` is the only file the app writes during normal use.

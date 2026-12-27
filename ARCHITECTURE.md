@@ -1,75 +1,83 @@
 # Architecture
 
-SecondLog is a prerendered single page. All state lives in the browser. There is *no API, no database, no account system, and no third-party* code at runtime.
+SecondLog is a single-window native desktop app. All state lives on your machine — in one JSON file. There is *no API, no database, no account system, no server, no web view, and no third-party* code at runtime.
 
 The security consequences of this shape are described in [`../SECURITY.md`](../SECURITY.md).
 
 ## The Intro
 
-Next.js prerenders a single page at build time and serves it. That page hydrates into a React client component that owns the whole UI and the whole state. When you log a task, the entry is validated in the browser, written to `localStorage`, and read back on the next load. The *server never sees an entry*, because the browser never sends one.
+Avalonia hosts one `MainWindow` whose `DataContext` is a `MainViewModel`. When you log an entry, it is validated in the UI layer, appended to an `ObservableCollection`, serialized to JSON, and written to disk. The *file is the only copy* — a restart re-reads it.
 
 ## Files Description
 
 | File | Role |
 | --- | --- |
-| `app/layout.tsx` | Root layout: fonts, dark theme, page metadata |
-| `app/page.tsx` | The single dashboard. Owns the entries, wires add/update/delete to storage, renders the form, the list, and the export menu |
-| `app/components/AddTaskForm.tsx` | Collects title, description, and the start/end date + time; validates on submit |
-| `app/components/TaskList.tsx` | Renders the rows, the inline edit state, the empty state |
-| `app/components/ExportMenu.tsx` | JSON and CSV export, built in the browser with `Blob` and `URL.createObjectURL` |
-| `app/lib/entries.ts` | The `Entry` type and the pure logic: parse, validate, format, CSV, storage read/write |
-| `next.config.ts` | Build configuration and the security response headers |
+| `Program.cs` | Entry point; builds the Avalonia app (`UsePlatformDetect`, Inter font, trace logging) |
+| `App.axaml` / `App.axaml.cs` | Application object: dark `FluentTheme`, creates `MainWindow` on startup |
+| `Views/MainWindow.axaml` | The window: custom titlebar + caption buttons, add form, entry list with inline edit |
+| `Views/MainWindow.axaml.cs` | `DateOffsetConverter` (`DateTime?` ↔ `DateTimeOffset?` for `CalendarDatePicker`), header drag/double-click maximize, maximize glyph swap + `WindowFrame` hide, `${...}` overlay scroll sync, `StorageProvider` injection |
+| `ViewModels/MainViewModel.cs` | Owns the entry collection, add-form fields, validation, and export commands |
+| `ViewModels/EntryItemViewModel.cs` | One row: display strings, duration, edit fields, save/cancel/delete commands |
+| `ViewModels/TitleSegment.cs` | A title fragment (plain text or `${...}` shortcut) |
+| `Models/Entry.cs` | `{ id, title, description, startDate, endDate }` — dates are ISO-8601 UTC strings |
+| `Services/EntryLogic.cs` | The pure logic ported from `entries.ts`: parse, validate, format, CSV |
+| `Services/EntryStore.cs` | JSON load/save at `%LOCALAPPDATA%\SecondLog\entries.json` |
+| `SecondLog.csproj` | .NET 10, Avalonia 12, CommunityToolkit.Mvvm |
 
 ## Data flow
 
-1. The form holds its own field state.
-2. On submit, `combineDateAndTime(date, time)` turns a `YYYY-MM-DD` date plus an `HH:MM:SS` time into an ISO timestamp, rejecting values that do not round-trip (an invalid `2026-02-30` never becomes a Date). `isValidRange` rejects an end before its start. Cross-midnight ranges are valid because the end carries its own date.
-3. Then, a valid entry `{ id, title, description, startDate, endDate }` is built.
-4. `saveEntries` serialises the whole array to `localStorage["secondlog.entries"]`.
-5. `useSyncExternalStore` in `app/page.tsx:45` re-reads the raw string, and the list re-renders.
+1. The form holds its own field state (`AddTitle`, `AddDescription`, `AddStartDate`, …).
+2. On submit (`LogTaskCommand`), `EntryLogic.HasClockRange` decides between two paths:
+   - **Quick entry**: `ParseQuickEntry` extracts title, `${...}` description, date, and clock range from one line, returning validated start/end ISO timestamps.
+   - **Manual**: `ParseTitleShortcut` lifts `${...}` into the description; `CombineDateAndTime(date, time)` turns `YYYY-MM-DD` + `HH:MM:SS` into an ISO timestamp, rejecting values that do not round-trip. `IsValidRange` rejects an end before its start.
+3. A valid `Entry` is built with a new GUID `id`.
+4. The VM inserts it at the top of `Entries`, then `EntryStore.Save` serializes the whole array to `entries.json`.
+5. The `ObservableCollection` notifies the `ItemsControl`, which re-renders.
 
-Nothing in that chain is asynchronous, and nothing in it leaves the page to *GET or POST requests*
+Nothing in that chain leaves the process — there is no socket, no port, no request.
 
 ## Boundaries
 
-There is exactly one: the browser.
+There is exactly one: the user's machine.
 
-- The Next.js server prerenders HTML and serves static assets. It has no database, no session store, and no request handler for application data.
-- There are no route handlers (`app/api/**`), no server actions, no middleware, and no proxy.
-- The server never receives an entry. A refresh re-reads entries from `localStorage`, not from the server.
-
-## Why it cannot phone home
-
-- No network API appears anywhere in `app/`: no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, or `navigator.sendBeacon`. The only browser persistence call is `localStorage` (`app/lib/entries.ts:95`, `:107`, `:116`).
-- No third-party scripts, no analytics, no tag manager, no embedded frames.
-- Fonts come from `next/font/google`, which downloads them **at build time** and self-hosts the `.woff2` files under the app's own origin. At runtime the page requests nothing from Google's servers.
-- The CSP sets `default-src 'self'` and `connect-src 'self'`, so even an injected script could not reach another origin.
-- The dev and production servers bind to `127.0.0.1` (see the `dev` and `start` scripts in `package.json`), so the app is not reachable from the network.
-- The Next.js CLI can send anonymous telemetry. That is the build tool, not the app: `npx next telemetry disable`.
+- No `HttpClient`, `WebRequest`, `Socket`, `WebSocket`, `HttpListener`, or any other network API appears in `*.cs`.
+- **No listening socket at all** — the process binds no port, so there is no localhost endpoint to reach or squat on.
+- No web view, no embedded browser, no HTML/JS rendering — the UI is native Avalonia controls.
+- No accounts, no telemetry, no analytics, no plugins.
+- The only file the app writes is `%LOCALAPPDATA%\SecondLog\entries.json` (plus whatever file the user picks in the export dialog).
+- NuGet packages (`Avalonia.*`, `CommunityToolkit.Mvvm`) are resolved at build time only.
 
 ## Storage
 
 ```json
-{
-  "id": "9c1f...-...",
-  "title": "Review PR #42",
-  "description": "",
-  "startDate": "2026-10-22T14:03:27.000Z",
-  "endDate": "2026-10-22T14:47:12.000Z"
-}
+[
+  {
+    "id": "9c1f...-...",
+    "title": "Review PR #42",
+    "description": "",
+    "startDate": "2026-10-22T14:03:27.000Z",
+    "endDate": "2026-10-22T14:47:12.000Z"
+  }
+]
 ```
 
-The array lives under the single key `secondlog.entries`. `loadEntries` returns an empty list if the key is missing, if the JSON is malformed, or if `localStorage` throws (private browsing, quota) — the app keeps working from memory for that session rather than crashing.
+The array lives in `%LOCALAPPDATA%\SecondLog\entries.json`, pretty-printed with camelCase keys. `Load` returns an empty list if the file is missing or malformed; `Save` swallows I/O errors so the session continues in memory.
 
-`localStorage` is per-origin, and `http://127.0.0.1:3000` and `http://localhost:3000` are different origins. Pick one URL and stay on it, or the log will look empty on the other. Use **Export → JSON** to move entries between them.
+Timestamps are stored as UTC ISO-8601 strings and rendered in local time.
+
+## UI notes
+
+- **Chrome**: `WindowDecorations="BorderOnly"` + `ExtendClientAreaToDecorationsHint` gives a custom titlebar; caption buttons are hand-drawn `Path`s, the `WindowFrame` border overlay hides when maximized, and the header grid is the drag handle (double-click toggles maximize).
+- **Fields**: single bottom-hairline inputs via `/template/ Border#PART_BorderElement` style overrides; `CalendarDatePicker` shows dates as `MMM d, yyyy` with a minimal outline glyph; `DateOffsetConverter` bridges its `DateTime?` to the VM's `DateTimeOffset?`.
+- **`${...}` title**: the `TextBox` text is transparent; a synced `ItemsControl` of `TitleSegment`s renders the visible text with shortcuts muted.
+- **Rows**: hairline-separated, actions fade in on `:pointerover`/`:focus-within` via an `Opacity` transition on `StackPanel.actions`.
 
 ## Failure modes
 
 | Situation | Behaviour |
 | --- | --- |
-| `localStorage` unavailable or full | The write is swallowed; the session continues in memory |
-| Stored JSON malformed | Treated as an empty list |
-| Empty title, or an unparseable date/time | The form shows an inline error and nothing is saved |
-| End before start | Rejected by `isValidRange` |
-| Cross-midnight range | Valid: the end has its own date |
-
+| File missing, unreadable, or malformed | Treated as an empty list |
+| Disk full / write fails | Write is swallowed; session continues in memory |
+| Empty title, or an unparseable date/time | Inline error; nothing is saved |
+| End before start | Rejected by `IsValidRange` |
+| Cross-midnight range | Valid: `ParseQuickEntry` rolls the end to the next day |

@@ -12,22 +12,19 @@
 .env.*
 !.env.example
 
-# dependencies
-/node_modules
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
 
-# next.js
-/.next/
-/out/
+# Publish output
+publish/
 
-# production
-/build
+# Rider / VS Code
+.idea/
+*.DotSettings.user
 
 # misc
 .DS_Store
-
-# debug
-npm-debug.log*
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts

@@ -1,0 +1,11 @@
+* text=auto
+
+*.cs        text
+*.axaml     text
+*.axaml.cs  text
+*.csproj    text
+*.slnx      text
+*.md        text
+*.json      text
+*.yml       text
+*.yaml      text
